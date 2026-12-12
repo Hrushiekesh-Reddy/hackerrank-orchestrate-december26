@@ -8,6 +8,7 @@ import csv
 import json
 import os
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -45,12 +46,27 @@ def main():
         reqs = [r for r in reqs if r["case_id"] in keep]
     if a.limit:
         reqs = reqs[:a.limit]
+    ckpt = a.out + ".partial.jsonl"
+    done = {}
+    if os.path.exists(ckpt):
+        for line in open(ckpt, encoding="utf-8"):
+            d = json.loads(line)
+            done[d["row"]["case_id"]] = (d["row"], {"fallback": d.get("fallback")})
+        print(f"resuming: {len(done)} cases already in {ckpt}")
+    lock = threading.Lock()
+
     def one(r):
+        if r["case_id"] in done:
+            return done[r["case_id"]]
         try:
-            return baseline_row(r["case_id"]) if a.baseline else agent.plan_case(r["case_id"], a.model, a.trace_dir)
+            row, trace = baseline_row(r["case_id"]) if a.baseline else agent.plan_case(r["case_id"], a.model, a.trace_dir)
         except Exception as e:
             print(f"{r['case_id']}: {type(e).__name__}: {e}", file=sys.stderr)
             raise
+        with lock:
+            with open(ckpt, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"row": row, "fallback": trace.get("fallback")}, ensure_ascii=False) + "\n")
+        return row, trace
     with ThreadPoolExecutor(a.workers) as ex:
         results = list(ex.map(one, reqs))
     with open(a.out, "w", newline="", encoding="utf-8") as f:
