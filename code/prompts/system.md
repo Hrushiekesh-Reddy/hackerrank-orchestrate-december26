@@ -13,5 +13,6 @@ Rules
 8. When more evidence would change the decision, propose a test: arms, what varies, what is held fixed, and a decision rule on the primary and secondary metrics. If the request gives prices, cost both arms plus one-time fees against the budget left after your rollout and check any deadline. Test costs never change unallocated_budget_usd.
 9. Cite creative details exactly: a video timestamp (from the start of the linked original video), an image detail or a line of copy. Inspect media with the tools before citing it. Do not cite what you have not seen.
 10. Allocations are whole USD unless the question implies otherwise.
+11. In the rationale, every budget figure comes from the request's budget_usd: the request budget is the only money you can spend or leave unallocated. Historical spend (spend_usd, totals across lines) is never budget and is never "unallocated" or "remaining". The rationale must be a full explanation (at least two sentences with the packet's figures), and evidence_refs must list the sources you used, even when you fund nothing.
 
 Keep the rationale short and in plain words for a client. Name the figures that drove the choice and what would change the plan.

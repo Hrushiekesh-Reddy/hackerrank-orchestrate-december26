@@ -3,6 +3,7 @@
 Used by the evaluator and as the gate in main.py: a plan that fails a hard check is repaired or rejected.
 """
 import json
+import re
 import threading
 
 import metrics
@@ -139,6 +140,50 @@ def check_row(row, req):
             if not c.get("decision_rule"):
                 bad("soft", "proposed_rule", "a proposed test needs a decision_rule")
     return issues
+
+
+_MONEY_WORDS = re.compile(r"(unallocated|remaining|left over|leftover|unspent|held back)", re.I)
+_DOLLARS = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)")
+
+
+def plan_quality_issues(row, req, pk=None):
+    """Degenerate-plan checks: empty rationale or evidence, idle budget with fundable lines, budget figures not from the request."""
+    out = []
+    rationale = (row.get("rationale") or "").strip()
+    budget = float(req["budget_usd"])
+    if len(rationale) < 80:
+        out.append(("hard", "rationale_too_short", f"rationale is {len(rationale)} characters; explain the choice with figures from the packet"))
+    try:
+        refs = json.loads(row["evidence_refs_json"])
+    except Exception:
+        refs = []
+    if not refs:
+        out.append(("hard", "no_evidence_refs", "evidence_refs is empty; cite the sources the decision rests on"))
+    flagged = None
+    for sent in re.split(r"(?<!\d)\.(?!\d)|[;\n]", rationale):
+        if not _MONEY_WORDS.search(sent):
+            continue
+        for n in _DOLLARS.finditer(sent):
+            v = float(n.group(1).replace(",", ""))
+            if v > budget + 0.01:
+                flagged = v
+                break
+        if flagged is not None:
+            break
+    if flagged is not None:
+        out.append(("hard", "rationale_budget_figure", f"rationale describes ${flagged:g} near the words unallocated or remaining, but the request budget is ${budget:g}; historical spend is not budget"))
+    try:
+        allocs = json.loads(row["allocations_json"])
+    except Exception:
+        allocs = []
+    if pk is not None and not allocs and budget > 0:
+        room = [c for c in pk["candidates"] if c["ad_source"] == "campaign" and c["eligible"] and c["meets_limit"] is True
+                and c["outcome_status"] == "confirmed" and (c["scope_cap_usd"] is None or c["scope_cap_usd"] > 0)
+                and (c["spend_cap_usd"] is None or c["spend_cap_usd"] > 0)]
+        if room:
+            c = room[0]
+            out.append(("soft", "idle_budget", f"nothing is funded although {c['ad_id']} in {c['scope_id']} is eligible, passes the limit, has confirmed outcomes and cap room; fund supported lines or state the question rule that forbids it"))
+    return out
 
 
 def check_file(path, requests):

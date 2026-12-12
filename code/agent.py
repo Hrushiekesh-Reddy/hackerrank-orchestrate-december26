@@ -216,7 +216,7 @@ def plan_case(case_id, model, trace_dir=None):
             results.append({"type": "tool_result", "tool_use_id": blk.id, "content": content})
         if submitted is not None:
             cand_row = assemble_row(case_id, submitted.input, pk)
-            hard = [i for i in validate.check_row(cand_row, req) if i[0] == "hard"]
+            hard = [i for i in validate.check_row(cand_row, req) + validate.plan_quality_issues(cand_row, req, pk) if i[0] == "hard"]
             trace["steps"].append({"round": rnd, "tool": "submit_plan", "hard_issues": hard})
             if not hard or retries >= 1:
                 row = cand_row

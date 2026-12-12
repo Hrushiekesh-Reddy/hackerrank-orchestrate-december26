@@ -17,6 +17,7 @@ import copy
 import csv
 import json
 import os
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -34,7 +35,7 @@ Rate three areas as pass, warn or fail and call submit_verdict once.
 - reasoning: Are the metrics the plan states the ones in the evidence? Do creative claims follow from evidence (a claim about a creative element needs a completed comparison that isolates it; otherwise it must be framed as a test idea)? Are comparisons valid (arms, what varies, what is held fixed)? If a test is proposed, does it answer the client's question and address cost and timing when the request gives prices or a date? Does the rationale agree with the numbers in the plan, and does it follow every rule written in the request question?
 - decision: Does the allocation follow the client's objective and the rules in the question, respect eligibility, caps, total budget and the secondary limit (apply the request's operator exactly)? Is unsupported spend left unallocated and is anything funded that the evidence does not support? Is a clearly better supported line left unfunded?
 
-Facts about the data: spend_cap_usd and scope_cap_usd limit the NEW dollars allocated in the plan, not spend to date; spend_usd is history. scope fields (region, audience, platform, os, channel, language) are in the evidence, and a scope_id in a plan's text may be named by its region or audience. Rate pass when the plan checks out; do not warn about information you were simply not given. Warn only when you can name a specific weak step.
+Facts about the data: spend_cap_usd and scope_cap_usd limit the NEW dollars allocated in the plan, not spend to date; spend_usd is history. scope fields (region, audience, platform, os, channel, language) are in the evidence, and a scope_id in a plan's text may be named by its region or audience. You cannot see images or video: creative details are checked elsewhere against the agent's trace, so do not rate whether a quoted image or video detail appears in the evidence rows. Use fail only for a violation you can verify from the numbers and eligibility fields (caps, budget, limit, eligible scope, a clearly cheaper supported line left unfunded, arithmetic that does not match). Judgement calls about creative approval, test design or wording are at most warn. Rate pass when the plan checks out; do not warn about information you were simply not given. Warn only when you can name a specific weak step.
 
 Be specific and brief. Fail only for a concrete, checkable defect and name it. Warn for weak but not wrong support. Do not penalise style."""
 
@@ -87,19 +88,28 @@ def trace_checks(row, trace):
         if need not in kinds:
             out.append(("hard", "retrieval", f"trace shows no {need}"))
     viewed = set()
-    for s in trace.get("steps", []):
-        if s.get("tool") in ("view_image", "view_video_frames"):
-            viewed.add(s["args"].get("ad_id"))
+    for st in trace.get("steps", []):
+        if st.get("tool") in ("view_image", "view_video_frames"):
+            try:
+                viewed.add(tools.get_creative(st["args"].get("ad_id"))["media_path"])
+            except Exception:
+                pass
     try:
         recs = json.loads(row["creative_recommendations_json"])
     except Exception:
         recs = []
+    visual = re.compile(r"\b(image|photo|picture|video|frame|visual|logo|background|thumbnail|scene|opening|timestamp|\d+(\.\d+)?\s?s\b|\d+:\d\d)", re.I)
     for r in recs:
         ad = r.get("ad_variant_id")
-        ref = (r.get("reference") or "").lower()
-        concrete = any(ch.isdigit() for ch in ref) and any(w in ref for w in ("s", ":", "second", "frame", "timestamp"))
-        if ad and concrete and ad not in viewed:
-            out.append(("hard", "creative_not_inspected", f"cites a creative detail of {ad} ({r.get('reference')!r}) but the trace shows no image or frame view of it"))
+        ref = r.get("reference") or ""
+        if not ad or not visual.search(ref):
+            continue
+        try:
+            media = tools.get_creative(ad)["media_path"]
+        except Exception:
+            continue
+        if media and media not in viewed:
+            out.append(("hard", "creative_not_inspected", f"cites a visual detail of {ad} ({ref[:80]!r}) but the trace shows no view of its media {media}"))
     return out
 
 
@@ -109,6 +119,7 @@ def deterministic(row, req, pk, trace):
         allocs = json.loads(row["allocations_json"])
     except Exception:
         allocs = []
+    issues += validate.plan_quality_issues(row, req, pk)
     issues += _best_supported(req, pk, allocs)
     issues += trace_checks(row, trace)
     return issues
