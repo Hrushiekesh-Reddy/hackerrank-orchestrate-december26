@@ -22,7 +22,7 @@ def plan(case_id, one_per_scope=False):
         cap = scopes[sc]["max_spend_usd"]
         for l in scopes[sc]["ad_limits"]:
             if l["ad_id"] == ad and l["in_effect"] and l["max_spend_usd"] is not None:
-                cap = min(cap, l["max_spend_usd"])
+                cap = l["max_spend_usd"] if cap is None else min(cap, l["max_spend_usd"])
         rows.append(dict(ad=ad, scope=sc, spend=spend, outcomes=outs, ostatus=st, pct=pct, sstatus=sst, ok=ok,
                          cpo=metrics.cost_per_outcome(spend, outs), cap=cap))
     value = float(req["outcome_value_usd"] or 0)

@@ -3,6 +3,7 @@
 Used by the evaluator and as the gate in main.py: a plan that fails a hard check is repaired or rejected.
 """
 import json
+import threading
 
 import metrics
 import tools
@@ -11,10 +12,17 @@ HEADER = ["case_id", "allocations_json", "unallocated_budget_usd", "decision_met
           "creative_recommendations_json", "comparisons_json", "evidence_refs_json", "rationale"]
 JSON_COLS = HEADER[1:2] + HEADER[3:7]
 _registry = None
+_reg_lock = threading.Lock()
 
 
 def _source_registry():
     """source_id -> (kind, published_on or None). Creatives and scopes have no publication date."""
+    global _registry
+    with _reg_lock:
+        return _build_registry()
+
+
+def _build_registry():
     global _registry
     if _registry is None:
         reg = {}

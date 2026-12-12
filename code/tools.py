@@ -8,6 +8,7 @@ import csv
 import os
 import re
 import sqlite3
+import threading
 
 DATASET = os.environ.get(
     "ORCHESTRATE_DATASET",
@@ -17,18 +18,19 @@ _TABLES = [
     "ab_tests", "ad_limits", "ads", "case_scopes", "delivery_report",
     "outcome_reports", "secondary_reports", "video_segment_metrics",
 ]
-_conn = None
+_local = threading.local()
 
 
 def _db():
-    global _conn
-    if _conn is None:
-        _conn = sqlite3.connect(":memory:")
-        _conn.row_factory = sqlite3.Row
+    """One read connection per thread; sqlite3 objects cannot cross threads."""
+    conn = getattr(_local, "conn", None)
+    if conn is None:
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
         for t in _TABLES:
-            path = os.path.join(DATASET, t + ".sqlite")
-            _conn.execute("attach database ? as " + t, (path,))
-    return _conn
+            conn.execute("attach database ? as " + t, (os.path.join(DATASET, t + ".sqlite"),))
+        _local.conn = conn
+    return conn
 
 
 def _q(sql, *args):
