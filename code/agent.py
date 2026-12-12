@@ -90,6 +90,8 @@ def _frame_b64(path, seconds=None, width=640):
         cmd += ["-ss", str(seconds)]
     cmd += ["-i", path, "-frames:v", "1", "-vf", f"scale={width}:-2", out]
     subprocess.run(cmd, check=True, capture_output=True, timeout=60)
+    if not os.path.exists(out):
+        return {"type": "text", "text": f"no frame at {seconds}s (past the end of the media?)"}
     data = base64.b64encode(open(out, "rb").read()).decode()
     os.remove(out)
     return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": data}}
@@ -206,7 +208,10 @@ def plan_case(case_id, model, trace_dir=None):
             if blk.name == "submit_plan":
                 submitted = blk
                 continue
-            content, summ = run_tool(blk.name, blk.input, ctx)
+            try:
+                content, summ = run_tool(blk.name, blk.input, ctx)
+            except Exception as e:
+                content, summ = f"tool error: {type(e).__name__}: {str(e)[:120]}", f"tool error {type(e).__name__}"
             trace["steps"].append({"round": rnd, "tool": blk.name, "args": blk.input, "result": summ})
             results.append({"type": "tool_result", "tool_use_id": blk.id, "content": content})
         if submitted is not None:
