@@ -26,3 +26,6 @@ Branch: `claude/project-thread-mk878x` on the fork. Never push to the upstream r
 3. Build the evaluator (`code/evaluation/main.py`): deterministic checks from validate.py plus a model judge for comparison validity and creative claims; write `evaluation/evaluation.md` (one verdict per case_id) and `evaluation/usage_report.md` (needs current model prices; verify them).
 4. Bring the owner decisions that remain: eval design, spend cap for the full run, freeze and submit time.
 5. Run all 500, validate, write the solution README (one command to reproduce), package `code.zip` and `chat_transcript.zip` (see SUBMISSION.md and agent_trace_instructions.md). The submitted output.csv must come straight from the run, no hand edits.
+
+## log.txt
+`log.txt` is not in git (AGENTS.md keeps it out). The current copy is at `/mnt/project-files/orchestrate/log.txt`; copy it to the repo root beside AGENTS.md, append new entries there, and refresh the project-files copy before the session ends.
