@@ -1,0 +1,1751 @@
+# Evaluation
+
+Output evaluated: `final_output.csv`. Cases: 500. Judge model: claude-haiku-5-5.
+
+Each case is checked in three areas. **Evidence**: right brief, scopes and reports, nothing after `as_of`, eligible markets only. **Reasoning**: metrics recomputed from the raw records, creative claims backed by inspected media, comparisons and proposed tests valid. **Decision**: objective, eligibility, caps, budget and the secondary limit with the request's operator. Deterministic checks recompute from the data and read the agent trace; the model judge is a different model from the planner and reads the plan against the same evidence.
+
+Verdicts: PASS = no finding. WARN = soft finding or judge warning. FAIL = a hard rule is broken or the judge named a concrete defect.
+
+## Summary
+
+| PASS | WARN | FAIL |
+| --- | --- | --- |
+| 99 | 395 | 6 |
+
+| Judge area | pass | warn | fail |
+| --- | --- | --- | --- |
+| evidence | 413 | 87 | 0 |
+| reasoning | 152 | 344 | 4 |
+| decision | 471 | 26 | 3 |
+
+| Deterministic finding | severity | cases |
+| --- | --- | --- |
+| best_supported_line | soft | 25 |
+| proposed_id_null | soft | 4 |
+| idle_budget | soft | 3 |
+
+## Verdict per case
+
+- **case_36: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale's per-dollar returns are based on historical spend, not a forward estimate of the $125 increment, which is a minor framing point that does not change the choice.
+  - judge: judge gave no valid rating for reasoning
+- **case_37: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Cited source ids delivery_1314, delivery_1315, delivery_1316 and ad-limit_131 do not appear in the evidence rows, so they cannot be verified against the data shown.
+  - judge: The reported metrics match the evidence: cost per order (1045/154 = 6.79, 1045/88 = 11.88, 1110.34/55 = 20.19), uninstall rates (88/1112 = 7.91%, 22/352 = 6.25%), and the 10% limit is respected.
+  - judge: Allocations total $100 against $130, both scope caps ($65 and $35) are fully used, and no other eligible line exists, so the $30 remainder is correctly left unallocated.
+  - judge: The plan correctly declines to credit copy or image because ad_97 and ad_98 differ in both, and it frames the Texas result as a single-ad observation rather than a comparison.
+- **case_38: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_41: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale says the opening line was 'added', but the control arm already opened with 'What if you could send a free gift...', so the change is a replacement of the opening line, not an addition; the wording should be corrected.
+- **case_43: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Cost-per-outcome and return-rate figures match the evidence (82.98/20 = 4.15; 82.98/11 = 7.54; 4/56 = 7.14%; 6/81 = 7.41%).
+  - judge: The $160 allocation to ad_41 is within its spend_cap and scope_cap (both $160) and equals the full budget, with $0 unallocated.
+  - judge: ad_42 is left unfunded despite a $80 ceiling and 11 confirmed outcomes; this is justified by its higher cost per outcome ($7.54 vs $4.15) and the objective is cost per outcome.
+  - judge: The evidence refs cite the outcome and secondary reports for each ad, and the ad-limit_71 citation supports the $80 ceiling, so the citations are relevant.
+- **case_44: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The stated break-even is wrong: ad_50 only falls below ad_51's projected value when its cost per order exceeds about $4.26 (22×125/c − 125 = 520.66 gives c ≈ 4.26), not about $5.10.
+  - judge: The projected net values do not exactly match the stated inputs: 125/3.88 × $22 − $125 ≈ $583.76 (plan says $584.59), and 125/4.84 × $25 − $125 ≈ $520.66 (plan says $520.08).
+- **case_46: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan proposes no test for the creative difference between ad_58 and ad_61, so the unanswered creative question is noted but not wrong.
+  - judge: The evidence rows carry no source ids, so the delivery_19xx citations cannot be checked against the rows themselves.
+  - judge: judge gave no valid rating for reasoning
+- **case_47: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan says the test varied only an 'opening line added to ad copy', but the A/B record shows the control caption opens with 'Schedule a test post' and the treatment opens with 'Open the preview and check both publishing destinations.' The comparison is a replacement of one opening line with another, so the 'added' framing misdescribes what was isolated.
+  - judge: The rationale refers to a 'testing allowance' that funds the US Pacific test. No such allowance appears in the request or evidence, so this is an unsupported claim about funding.
+- **case_48: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: evidence_refs cite delivery_595 for the ad_55 West Coast figures, but no delivery_595 row or source appears in the visible evidence, so that citation cannot be checked against the provided data.
+  - judge: The creative claim is supported by ab-test_48, which holds audience, placement, dates, media asset, offer, CTA and spend fixed and varies only the opening line, so the credit for the opening line is valid, though the test is a single Northeast comparison with 44 and 100 outcomes.
+- **case_49: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Cited source ids (outcome-report_2810, secondary-report_1404, etc.) do not appear in the provided evidence, so they cannot be traced to the rows they support.
+  - judge: The plan says ad_72/scope_666 is the lowest cost among eligible scopes, which holds ($5.98 vs $8.70), and the 7.59% invalid rate matches 24/316 and is within the 10% limit.
+- **case_50: FAIL** (judge evidence=warn reasoning=warn decision=fail)
+  - judge: ad_01 (scope_287) has spend_cap_usd 47 and the plan already allocates $47 to it, but the proposed test funds an ad_01 arm at $22 more, so new dollars for ad_01 reach $69 and breach its $47 cap.
+  - judge: The test is priced at 2 x $22 + $6 = $50 against $51 available, but this ignores that the NYC signed placement clearance is a $47 cap, so the NYC test arms and the $47 NYC allocation together exceed that clearance.
+  - judge: The rationale says results arrive Jan 31, but decision_deadline is 2026-01-30, so the test cannot inform the decision made by the deadline; the plan does not address this gap.
+  - judge: The creative recommendation to add 'Check your model' text to the ad_01 image is a fix proposal, not a finding, and the full-ad comparison cannot isolate it; the plan correctly labels the comparison as full ads but still ties the recommendation to the model-check reason.
+- **case_52: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The ad_71 control figure of 48 outcomes ($7.34) comes from delivery_621, whose store-code batch was drawn from an open QR list with repeat shoppers and has no signed cross-list key, yet the plan labels it 'confirmed' and does not state that its receipts were deduplicated as the question requires.
+  - judge: The plan's choice of ad_71 rests on its $7.34 versus $8.80 comparison, but the audit says receipts reconcile only within each delivery, so the eligible-cohort comparison is not shown to be free of double counting.
+- **case_54: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - soft best_supported_line: ad_41 in scope_336 has 108 outcomes but ad_42 has 156 and also passes the limit
+  - judge: decision_metrics_json lists the ineligible KR Seoul line (scope_337) with a primary 'max_confirmed_outcomes' value of 288, which presents an excluded market's outcomes as a result even though the rationale says it is not used.
+- **case_55: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the test is 'funded from the 60 USD left after the rollout' but also says it 'costs nothing extra in the plan'; the allocations list funds only ad_47 and leaves the full 60 USD unallocated, so the test's funding is contradictory.
+  - judge: The decision rule 'at least 1 confirmed download at a cost at or below 5.28 USD' is internally inconsistent with a 60 USD test budget: a 60 USD spend needs about 12 or more downloads to average 5.28 USD, so the threshold does not match the spend.
+  - judge: The rationale says the test is uncosted because no prices were given, yet the request gives a budget and deadline; the plan does not state a test spend ceiling or how the 60 USD will be split.
+  - judge: Evidence cites ad-limit_72 as the source of the 60 USD ceiling, but no such limit row appears in the evidence; the 60 USD cap in the evidence rows (spend_cap_usd for ad_47) supports the figure anyway.
+- **case_57: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The cited source ids (outcome-report_4133/4129/4131/4134, secondary-report_2032/2033) do not appear in the evidence packet, so their relevance cannot be verified beyond the detail text matching the rows.
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_58: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft proposed_id_null: a proposed test must have a null comparison_id
+  - judge: The control's 55 outcomes ($11.20) are cited as confirmed without stating they were de-duplicated to one verified sandbox campaign per eligible marketer, which the question explicitly requires to be counted.
+- **case_59: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The ad_102 signed terms citation (ad-limit_739) gives no effective date, so the plan cannot show those terms were published on or before as_of, unlike ad_101's dated terms.
+  - judge: The decision_metrics row for ineligible scope_341 reports a 'confirmed' net_value of -1024.2, which is not a computed result (no contribution terms or projected orders were priced for that scope) and should not appear as a decision metric.
+  - judge: Arithmetic checks: ad_101 floor(135×160/1024.20)=21, 21×(9.20−0.55)−135=46.65; ad_102 floor(135×220/1024.20)=28, 28×(6.30−0.55)−135=26.00. Ad_101 is the better booking and the full $135 is allocated within the cap and budget.
+- **case_60: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the two ad_72 lines differ in copy and image, which the evidence rows do not show; this is an unverifiable side remark that does not affect the allocation.
+  - judge: judge gave no valid rating for reasoning
+- **case_61: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed comparison marks fits_budget and fits_deadline as true with an empty estimated_cost_usd, while the rationale says no prices were given, so those flags are unsupported.
+  - judge: The comparison arm 'ad_64 image with copy that spells out the first session' conflicts with the held_fixed list, which keeps the image unchanged; the arm description should say copy-only.
+- **case_62: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale says ad_135 should be funded first if 'worker-slot capacity is restored', a cause that appears nowhere in the evidence and is speculative, though it does not affect the allocation.
+- **case_63: WARN** (judge evidence=pass reasoning=pass decision=pass)
+  - soft best_supported_line: ad_28 in scope_345 has 48 outcomes but ad_29 has 64 and also passes the limit
+  - judge: The soft flag that ad_29 has more raw outcomes (64 vs 48) is resolved by the request's normalization: 131/414.16×48 = 15.18 → 15 beats 62/414.16×64 = 9.58 → 9, so choosing ad_28 is correct.
+  - judge: The $131 block is within the $145 budget and the $131 allocation is under the spend cap of 131; $14 unallocated is correct.
+  - judge: The 7.69% and 7.46% transfer-failure rates match the cited counts (36/468 and 20/268) and meet the 10% ceiling.
+  - judge: The evidence rows do not state the seven-day transfer-completion window, so the qualifying definition is taken on trust from the outcome fields.
+- **case_64: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The request's rule to count each eligible organization once by its first verified sandbox campaign is never applied; the evidence has no organization field and the plan does not say how the 36 outcomes were deduplicated.
+  - judge: Cited report ids outcome-report_4143 and secondary-report_2039 for ad_132 do not appear in the evidence rows, so the 36-outcome and 16/252 figures rest on references the reviewer cannot confirm (the rows do show 36, $8.17 and 6.35%).
+  - judge: The claim that the 'Try the campaign exercise' button and LinkedIn logo are approved creative cannot be checked from the evidence and is only supported by the agent's image trace.
+- **case_65: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale explains the scheduled-versus-final gap as posts failing on one channel, but the evidence contains no scheduled-post counts, so this causal explanation is asserted rather than shown.
+  - judge: The rationale says ad_58 and ad_61 differ in copy, preview and checklist; this is a creative description that the evidence does not establish, though the plan correctly declines to claim a creative effect.
+- **case_67: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The explanation of why orders placed and final retained results disagree is only partial: it says returns are already removed but does not quantify or name the gap, leaving the client's main question open.
+  - judge: Citation outcome-report_1695 is described only as 'ad_124 scope_349 outcome report', which adds nothing beyond outcome-report_1694 and does not clearly support a specific figure.
+  - judge: Net value is computed as historical retained orders times $42 minus historical spend, a backward-looking basis that the rationale presents as expected value without noting that limitation.
+- **case_68: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The plan cites delivery_1974, delivery_1975 and delivery_1976 as sources, but the evidence rows provided carry no source ids, so these citations cannot be matched to the rows and are unverifiable from the packet.
+  - judge: The request names delivery_1977 as the reference extract, and the plan only says it has no data for it, without stating that it was checked against the evidence or why it is absent.
+- **case_70: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan assumes ad_92's $4.18 historical cost per outcome holds for the new $125, which the evidence does not test; the rationale states the expected result without flagging that diminishing returns at higher spend are unknown.
+  - judge: The outcome-report_1703 citation ('ad_92 outcome report') gives no figures, so it adds nothing beyond outcome-report_1699 to the support.
+- **case_71: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft best_supported_line: ad_200 in scope_1094 costs 13.45 but ad_201 costs 9.94 and also passes the limit (a question rule may explain this)
+  - judge: The proposed follow-up inserts a side-on close-up into ad_200, which may change the played footage the signed handoff (ad-limit_819) governs; the plan flags this needs a signed confirmation but does not say how the test would be run if it is refused.
+  - judge: The plan's cost arithmetic checks out (685.71/51 = 13.45; 685.71/69 = 9.94) and return rates match the secondary reports (20/300 = 6.67%, 20/315 = 6.35%).
+  - judge: The plan correctly explains why cheaper ad_201 is not buyable, citing the handoff and the played 31.7-35.8s footage, so the soft best-supported-line flag is resolved by the question's slot rule.
+- **case_72: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The creative recommendation cites secondary-report_2048, a delivery-failure report, as its source for an image and copy detail; that source is not relevant to the creative claim.
+- **case_73: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The cited source ids (outcome-report_4171, secondary-report_2050, etc.) cannot be matched to any evidence row, so their relevance is taken on trust, though the detail text matches the rows.
+  - judge: judge gave no valid rating for reasoning
+- **case_74: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The evidence_refs for outcome-report_1708 and outcome-report_1706 are cited with only a generic label, so the plan does not show what those reports contain beyond the matching ad rows.
+  - judge: judge gave no valid rating for reasoning
+- **case_75: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan takes 40 qualifying outcomes at face value and never states that they were deduplicated to one attended demo per qualifying company, which the request explicitly asks to credit.
+  - judge: The rationale says ad_54 matches the sign-off on the image and button, which rests on art details that cannot be checked from the evidence rows; this is noted as a creative check elsewhere, so it is not penalised here.
+  - judge: The rationale's description of the mock dashboard ($598,400 Claude Opus 4.6) does not clearly reconcile with the reference to a '$884K spent this week' card, which is a minor unexplained inconsistency.
+- **case_76: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The cited secondary-report_920 shows 97 of 110 audited sessions, but the evidence does not state whether the 110 denominator includes sessions that never submitted a claim, as the request requires; this is unverifiable from the packet.
+  - judge: ad_23 passes the 88% audited minimum by only 0.18 points, so the plan's own caution about the thin margin is appropriate.
+- **case_77: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale tells the client to 'reuse the whole ad in similar eligible scopes', but the only evidence is one Northeast iOS Facebook feed scope, so transfer to other scopes is untested and should be framed as a test idea.
+  - judge: The plan correctly declines to credit the opening line or CTA separately because ab-test_77 changed both, and frames the isolating split test as a proposal, so the creative claim is properly limited.
+- **case_78: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The visible A/B export lists the changed element only as 'presentation'; the plan's claim that the shoe image is what changed rests on the agent's summary ('shoe image (black SKU vs white SKU)') rather than the export itself, so the attribution is weakly supported.
+  - judge: The plan cites no timestamp for the approved creative, as the request asked for a timestamp, image detail or copy line; it gives an image description and a copy line, which is acceptable but the image detail cannot be verified from the packet.
+  - judge: The proposed follow-up test is unfunded (available_for_test_usd 0), so it is proposed only, which is consistent with the budget rule and not a defect.
+- **case_80: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The plan maps ab-test_80 onto ad_107 (control) and ad_178 (treatment), but the visible A/B records only show delivery_666/667 for a Stripe ad with no ad_107 or ad_178 IDs, so the link between the cited test and the evidence rows is unverified.
+  - judge: The A/B records quote a control opener ("Try the Payment Link workflow...") and treatment opener that the plan does not reconcile with the ad_107 and ad_178 copy it attributes to the test, so the claimed isolation of the change set is weakly supported.
+  - judge: The follow-up test is left uncosted (estimated_cost_usd empty, fits_budget false) even though it is the only way to answer the opening-line versus CTA question; the rationale acknowledges no prices were given, so this is a minor gap.
+- **case_81: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says net value is 21 x $42 minus spend, but does not state that returns were netted out of the $42 value; the plan relies on the outcome definition (retained orders) and a separate return-rate limit rather than showing a returns-adjusted value.
+  - judge: The evidence refs outcome-report_1720 and outcome-report_1718 are cited only as generic 'outcome report' with no figures, so they add no support beyond the rows they accompany.
+- **case_82: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the test 'costs nothing against the $15 left', but the comparison record has fits_budget false and no price, so the test's cost is unknown rather than zero.
+  - judge: The comparison is marked proposed and not costed, so the recommendation to test the passing-result-first order is a test idea that cannot be checked against the $15 remaining or the 2026-10-09 deadline.
+- **case_83: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Source ids outcome-report_1722, outcome-report_1723, secondary-report_925 and ad-limit_76 do not appear in the supplied evidence rows, so the citations cannot be verified against what was given (the figures themselves match the evidence).
+- **case_85: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan funds the control ad_97 rather than the cheaper treatment ad_174, which is defensible because ad_174's uninstall check is still pending and cannot be shown to meet the 10% limit.
+  - judge: The rationale says the team should not apply the edit yet, which answers the question, but it does not explicitly state a 'no' to the deadline question.
+  - judge: judge gave no valid rating for reasoning
+- **case_86: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed follow-up test has an empty estimated_cost_usd and no cost or timing estimate, even though the request gives a $160 budget and a 2026-05-11 deadline; the plan only says separate budget is needed and does not check whether a result can land before the deadline.
+  - judge: The rationale says the packet gives no test prices, but the proposed test is not costed against any available figure, so the cost-and-timing requirement is only partly addressed.
+- **case_87: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Cited source ids (outcome-report_1736, secondary-report_931, ad-limit_77, etc.) do not appear as fields in the supplied evidence rows, so they cannot be matched here, though the cited figures agree with the rows.
+  - judge: Arithmetic checks: 77.87/13 = $5.99 cost per outcome, 8/102 = 7.84% and 9/122 = 7.38% uninstall, and the $65 allocation equals ad_12's new-dollar spend_cap and stays within the $130 budget.
+  - judge: ad_13 is correctly left unfunded because it has zero confirmed outcomes against the 11-outcome rule, and the $65 remainder is correctly left unallocated rather than pushed to an unproven option.
+- **case_88: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: In decision_metrics_json, the ad_05 Chicago entry (spend 91, 15 outcomes, $6.07) is labelled scope_289 when the evidence and allocation put it in scope_290 (Chicago), so the scope mapping is wrong in the metrics output.
+  - judge: The decision is correct: $81 for ad_01 NYC and $68 for ad_05 Chicago are within their signed spend caps, the $17 remainder is left unallocated, and ad_05 NYC is excluded because its 14.29% rejection rate fails the 12% limit.
+- **case_89: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan does not state the explicit retained-order count the question asks for; it only gives per-arm counts (138 for ad_153, 84 for ad_33) in the metrics and rationale.
+- **case_90: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan projects the $4.96 cost per unit from historical spend of $188.62 onto the new $125, which assumes the historical rate holds at a different spend level, and the plan does not flag this extrapolation.
+- **case_91: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan says it cannot confirm the deadline, but it could have stated plainly that the $27 balance fails the test minimum regardless of timing, which is the decisive point.
+  - judge: judge gave no valid rating for reasoning
+- **case_93: WARN** (judge evidence=pass reasoning=pass decision=pass)
+  - soft best_supported_line: ad_214 in scope_1108 costs 9.51 but ad_215 costs 7.04 and also passes the limit (a question rule may explain this)
+  - judge: The soft flag that ad_215 is cheaper is explained by the signed 2026-11-05 handoff (ad-limit_904) that does not approve the silver render, so keeping ad_214 is consistent with the rules.
+  - judge: The proposed follow-up test is unfunded and uncosted, but the request gives no prices, so the plan states this openly rather than inventing a cost.
+- **case_94: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's allocation of $150 to scope_692 respects the eligible flag, the $150 scope and spend caps, the $150 total budget, and the <=10% invalid-code limit.
+  - judge: The cheaper iOS (scope_689) and Android (scope_691) lines are correctly left unfunded because they are not eligible.
+  - judge: judge gave no valid rating for reasoning
+- **case_99: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale cites delivery_2003 for the ad_68 West Midlands result, but that source id is not in the evidence block, so it cannot be verified against the data shown.
+  - judge: judge gave no valid rating for reasoning
+- **case_100: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The plan says the cost and deadline fit of the proposed test are not checked, which is accurate given the packet, but it does not offer a timing view against the 2026-05-09 deadline.
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_101: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: Allocation is $135 to ad_102 on scope_1113, which matches the total budget, the scope and spend caps, and the eligible flag; ad_106 (ineligible Orange County scope) is correctly left unfunded.
+  - judge: Metrics check out: 161 outcomes at $4.40 and cancellation 21/357 = 5.88%, within the <=8% limit.
+  - judge: evidence_refs cite the ad-limit rule inconsistently: the ad_101 entry says 'Ad-limit_653' while the rule source is 'ad-limit_650', so the sign-off citation does not cleanly match the source id.
+  - judge: The refresh recommendation to carry over the 'Silky cap & cocoa dusting' label and tea inset is a creative choice with no completed comparison isolating those elements; it is justified only by sign-off compliance, so it should be framed as such rather than as an effective element.
+- **case_102: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Rationale says ad_13 'has no ad-level cap', but the evidence shows ad_13 spend_cap_usd of 130; the $130 allocation still fits within it, so this is a wording error rather than a violation.
+  - judge: Cost-per-outcome (73.99/22 = 3.36, 73.99/13 = 5.69) and uninstall rates (9/122 = 7.38%, 4/51 = 7.84%) match the evidence rows and the stated limit of 10% is applied correctly.
+- **case_103: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale states ad_161's CTA is 'See Details', but no evidence row shows that CTA; the claim is unsupported, though ad_161 is correctly excluded on region.
+  - judge: The plan cites 24 confirmed outcomes but does not show that attended demos were counted once per qualifying company, as the question required.
+- **case_106: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The request asks for one creative idea citing a peer detail, but the plan gives none and says the packet has no peer data; this is a fair reason, yet the question's instruction is left unaddressed rather than explicitly marked as unanswerable in the output fields.
+  - judge: The plan's arithmetic checks out: 1003.99/195 = $5.15, 1003.99/143 = $7.02, 29/348 = 8.33%, 18/252 = 7.14%, and the 150 allocation respects the scope and spend caps and the $150 budget.
+  - judge: The 'roughly 29 retained orders' expected result (150/5.15) is correct but sits next to the 29/348 return count, which could confuse a reader.
+- **case_107: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The treatment arm pools two deliveries (574 and 575) against one control delivery (573), an asymmetry the plan does not discuss beyond the audit's disjoint-batch note.
+  - judge: Both ads report identical scope spend of $582.48, which the plan does not explain, though it does not change the allocation decision.
+  - judge: judge gave no valid rating for reasoning
+- **case_109: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed test is marked fits_deadline:true, but the plan gives no test start date, run length, or settlement timing, so the deadline claim is unsupported by the evidence.
+  - judge: The evidence_refs cite outcome-report_1759 only as 'ad_61 outcome report' with no figures, so that source cannot be checked against the numbers it is cited for.
+  - judge: The ad_58 zero-count follow-up condition is applied to the eligible scope_366 cohort, which matches the evidence (0 confirmed outcomes), so the test recommendation is permitted.
+- **case_111: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The $130 goes to ad_140 in scope_370, the only eligible line that meets the <=12% failure cap, and it fits the $130 scope cap and the total budget.
+  - judge: ad_139 scope_370 is correctly excluded for failing the cap, and ad_139 scope_371 is correctly excluded for ineligibility despite being cheapest.
+  - judge: judge gave no valid rating for reasoning
+- **case_112: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed follow-up test is not costed or timed, though the request gives no prices or test date, so this is acceptable.
+  - judge: judge gave no valid rating for reasoning
+- **case_113: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The creative recommendation says copy is the only difference that can be isolated, yet the rationale also says both ads differ in more than one text element and the planned variation covers two body lines plus a checklist; the comparison is not clean as written.
+  - judge: The test is correctly marked as not fitting because ad_58's $45 new-dollar cap is already used by the rollout, but the plan does not explore a valid funded alternative (e.g., a new control) beyond saying it could proceed if the cap were raised.
+  - judge: The plan does not show that results would settle by 2026-04-10, so the test timing rejection rests on absence of evidence rather than a checked settlement estimate.
+- **case_114: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The $160 allocation to ad_81 is within its spend_cap_usd of $160 and scope_cap_usd of $160, and it fully uses the budget with nothing unallocated.
+  - judge: The plan's citation of ad-limit_80 for the 2026-06-30 effective date of the $80 ceiling is not visible in the packet, although the $80 spend_cap_usd for ad_82 is.
+  - judge: The request asks to count one order per eligible customer, but the evidence does not show a deduplication check, so the plan cannot confirm that rule was applied.
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_115: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan uses average cost per outcome ($6.26 vs $10.02) to justify all spend, which assumes the marginal $125 performs like the historical average; the rationale does not flag this.
+  - judge: The decision deadline (2026-12-20) and operating cutoff timing are not explicitly addressed against the fulfillment window, though the request does not give a timing rule that the plan breaks.
+- **case_116: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's evidence_refs cite raw counts (60/600, 48/600) that do not appear in the evidence rows, which only give secondary_pct; the percentages match, so this is a minor unverifiable detail rather than an error.
+  - judge: The chosen line sits exactly at the 10% invalid-code limit (10.0% vs <=10), leaving no margin; the plan acknowledges this and gives a fallback, so this is noted rather than a defect.
+- **case_117: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The evidence_refs cite the count '24/488' behind the 4.92% rejected-claim rate, which does not appear in the evidence rows (the percentage does, and it is arithmetically consistent).
+- **case_118: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale describes ad_37 and ad_38 as differing in copy, CTA and image (black vs white iPhone) without any evidence row or comparison supporting those element details, though it correctly declines to credit any single element.
+  - judge: The plan never checks that the counted estimates match the request's 'supported device and condition' condition; the evidence rows contain no device or condition field to confirm it.
+- **case_119: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed ad_54 test is marked fits_budget: true and fits_deadline: true, but its cost is empty and the plan itself says no prices were given, so the budget fit is asserted rather than shown.
+  - judge: The creative_recommendations entry lists a CTA change to ad_54 as a proposed_change, which sits close to committing a creative revision; it is only framed as a test in the comparison, so the wording is mixed.
+  - judge: The account-note zero count is taken from scope_377 alone; the ad_54 scope_378 outcomes (6 demos) are ineligible and the plan does not state whether they affect the 'current cohort' test, which is a minor ambiguity.
+  - judge: The 65 USD ad_55 allocation is within its 65 USD spend ceiling, the 130 USD total is respected, and the secondary rate 18.06% meets the <=20% limit; the arithmetic (39/216, 27/153, 318.78/30, 134.22/6) checks out.
+- **case_121: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The finding marks the test as fits_budget: true, but the California scope cap ($91 minus $52 rollout leaves $39) cannot hold the $54 of test media, so the budget verdict is internally inconsistent and the cap conflict is not resolved.
+  - judge: The plan defers the test rather than stating a clear go/no-go: it lists the return window as unknown and fits_deadline false, yet still offers a full comparison spec without saying it should not run before 2026-09-26.
+  - judge: Allocations check out: $52 to ad_92 CA (its spend cap), $70 to ad_93 NY (its scope cap), $122 total, $62 unallocated of $184, and the failing ad_93 CA line is correctly left unfunded.
+- **case_122: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The rationale says the test does not fit the budget and that the deadline cannot be confirmed because no start date is given, which is accurate but leaves the review date unresolved rather than checked against a stated date.
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_123: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed split test in comparisons_json mislabels its arms: it lists ad_102 as 'body copy with Learn More CTA', but the visible A/B evidence shows ad_102 is the control with no CTA label and ad_176 is the treatment with the Learn More button.
+- **case_124: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The creative recommendation tells the team to 'revise the next creative toward the starter-brief framing' even though the comparison is proposed, not completed, and the plan's own finding says no creative element is credited; this should be framed only as a test idea.
+  - judge: The plan says test spend does not change the unallocated amount and marks fits_budget true, yet no test price or cost is given, so the budget fit cannot be verified and the test is not costed.
+  - judge: The reason for ad_113's copy weakness ('copy is the visible difference') is an uncontrolled claim; the test changes several copy elements at once, which the rationale acknowledges but the recommendation does not reflect.
+  - judge: Allocation arithmetic checks out: $72 to ad_114 in scope_381 matches its ceiling, $73 remains unallocated, total $145, and ad_114's 7.48% failure rate (40/535) meets the <=10% limit.
+- **case_126: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says ad copy is identical across arms, but the evidence shows different on-screen headlines ('Still sorting shifts in the group chat?' for ad_199 vs 'One schedule the whole team can see' for ad_198), so the copy-held-fixed claim is not supported and the footage-window attribution is confounded with overlay text.
+  - judge: The follow-up test is unfunded (available_for_test_usd 0, estimated_cost empty, fits_budget false), so it is proposed without a cost estimate or a funded path, even though the request asks for cost and timing to be addressed.
+  - judge: The plan does not explicitly tie the credited success event (first qualifying verified published project after the starter workflow works and URL verified) to the reported cost_per_outcome metric, so the metric definition is only implied.
+- **case_127: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft best_supported_line: ad_196 in scope_1122 costs 31.57 but ad_197 costs 23.07 and also passes the limit (a question rule may explain this)
+  - judge: The rationale cites a brief with a '$700 total and $350 testing allowance' that appears nowhere in the request or evidence, so this figure is unverifiable and should not be stated.
+  - judge: The plan never confirms that its outcome counts meet the question's rule of four distinct active lines with transfers completed within seven days of the ad click; the evidence only reports 'qualifying_outcomes' without the window definition.
+  - judge: The proposed CTA follow-up test has no cost estimate and no timing check (estimated_cost empty, fits_budget and fits_deadline false), so it is not actionable before the 2026-03-17 deadline, though the request gave no prices to cost it from.
+  - judge: The allocation of $145 to ad_196 respects the $145 budget and scope cap, the 10% transfer-failure limit (7.35%), eligibility, and the signed handoff that excludes price-led ad_197; the unfunded cheaper ad_197 is justified by ad-limit_796.
+- **case_128: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale's remark that the pickup line is 'about delivery timing' and that a late rate above 6% would argue against it is an untested interpretation, not a supported finding; it is only a minor framing point.
+  - judge: The plan cites secondary-report_621 for ad_09's 5.49% late rate, which is not among the evidence rows, though the row's confirmed 5.49% supports the same figure.
+- **case_129: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The evidence_refs cite outcome-report_1818, outcome-report_1819 and ad-limit_84, which do not appear in the evidence provided, so the $70 ceiling and the 11-download count cannot be traced to visible sources.
+  - judge: The rationale labels ad_25 as 'the FinServ guide', a descriptor that does not appear in any scope field (the audience is platform leads building an API catalog shortlist).
+- **case_131: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The plan cites outcome-report_4245/4247/4249 and secondary-report_2083/2084, but none of these source ids appear in the evidence packet, so the citations cannot be verified against the supplied evidence.
+  - judge: The request names delivery_2024 as the reference extract, which is not in the packet; the plan says so and does not use it, which is correct, but the evidence base is thinner than the request assumes.
+  - judge: The plan correctly declines the Best Buy engagement target and the peer creative idea because no such data was provided, so no creative or test claim is made.
+- **case_132: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The comparison marks fits_deadline=true with no test duration or timing evidence behind it, so that claim is unsupported.
+  - judge: The plan does not state the test's cost; this is acknowledged in the rationale, so it is a minor gap rather than a defect.
+  - judge: judge gave no valid rating for reasoning
+- **case_133: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Evidence refs delivery_2028, delivery_2029 and delivery_2030 are cited for figures, but those source ids do not appear in the packet; only the scope rows are visible, so the citations cannot be traced to the as_of evidence (the figures do match the rows that are shown).
+- **case_134: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The question asks where the edit could be repeated, but the plan only addresses the same eligible scope (scope_142) and dismisses ad_23 as ineligible; it never states whether the edit could be repeated in any other eligible scope or why not.
+  - judge: The decision rule for the follow-up test ('if the gap is small, keep the full ad_148 wording') leaves 'small' undefined, so the rule cannot be applied mechanically.
+  - judge: The rationale says video was held fixed, which the evidence cannot confirm; this is a creative detail that is checked elsewhere, so it is noted only as an unverifiable claim.
+- **case_135: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The client-facing explanation that scheduled posts failing on one channel or not yet settled account for the gap is not backed by any scheduled-count or settlement figure in the evidence, so it is asserted rather than shown.
+  - judge: Arithmetic checks out: 388.88/68 = $5.72, 388.88/52 = $7.48, 32/344 = 9.3% within the 12% limit, and the $135 allocation equals the scope and spend caps and the total budget.
+  - judge: The ineligible AU line (scope_385) is correctly excluded and the plan states why; the ad_61 versus ad_58 difference is correctly not credited to any copy element because no isolating comparison exists.
+- **case_138: WARN** (judge evidence=warn reasoning=warn decision=warn)
+  - soft proposed_id_null: a proposed test must have a null comparison_id
+  - judge: The plan reports unallocated_budget_usd as 46 while also spending that same $46 on the London test, so the unallocated figure and the funded total ($135 plus $46 test) do not reconcile; the rationale's claim that the test 'does not change the unallocated figure' is wrong.
+  - judge: The $46 test spend is not in allocations_json, so the machine-readable allocation understates the funded total and the 181 budget check cannot be made from the allocation list alone.
+  - judge: The London test has only 19 people per arm, so a lower cost per claim or a rate near 8% will be statistically unreliable, yet the decision rule adopts the overlay on that basis without acknowledging the noise.
+  - judge: The creative recommendation cites ad-limit_22 (a clearance/limit record) as support for the claim that the 3s card is the only prompt; that source does not show the creative element, so the claim rests on a frame reference that cannot be verified here and should be framed only as a test idea.
+- **case_139: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan does not answer whether the unproven ad_41 option could be funded before the deadline; it correctly defers it, but the proposed test's fits_deadline=false means no in-window test is offered.
+  - judge: judge gave no valid rating for reasoning
+- **case_140: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan equates the evidence's 'qualifying_outcomes' with 'verified first published working projects' without stating that the URL and workflow checks were confirmed, though the 'confirmed' status supports it.
+  - judge: judge gave no valid rating for reasoning
+- **case_141: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale says the two ads differ by drink (matcha vs Da Hong Pao) and layout, but the evidence rows carry no creative fields, so this description is unverifiable from the evidence and rests on the trace.
+  - judge: The plan does not show that the qualifying_outcomes count applies the request's rule of counting each order ID once for featured tiramisu drinks; it relies on the report label alone.
+- **case_142: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan cites source ids delivery_2036 to delivery_2039, which are not visible in the evidence, so those citations cannot be verified against the rows shown.
+  - judge: judge gave no valid rating for reasoning
+- **case_143: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed test is funded from a 'testing allowance' that the request never defines, while the rollout allocation already uses the full $145, so the test has no stated funding source.
+  - judge: The comparison marks fits_deadline as true even though no test prices or test dates were given, so the deadline fit is asserted rather than shown.
+  - judge: The creative recommendation's claim that the video shows no workflow check rests on the agent's own viewing of the video, which cannot be verified from the evidence rows here; it is framed as a finding rather than a test idea.
+- **case_145: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Projections check out: ad_92 gives floor(221/1480.87*125)=18 orders and 18*(28-2)-125=343; ad_93 gives floor(289/1480.87*125)=24 orders and 24*(18-2)-125=259, so the ranking and the choice of ad_92 are correct.
+  - judge: The decision_metrics row for the ineligible ad_92 São Paulo scope reports net_value of -1480.87, which is historical spend mislabelled as net value; it is not used in the allocation but is misleading.
+  - judge: The per-order contributions ($28 and $18) are cited to ad-limit_749 and ad-limit_751, which are not among the evidence rows supplied, so they could not be checked against the evidence here.
+- **case_147: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The question asks to count one attended demo per qualifying company, but the plan uses the raw qualifying_outcomes count (56) and never says whether company deduplication was applied.
+- **case_148: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Cited source delivery_1413 states failed delivery 5.72% (22/384), but 22/384 is 5.73% and the plan's metrics use 5.73%, so the cited detail does not exactly match the number it supports.
+- **case_149: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The plan never shows that outcomes are counted once per eligible organization, as the question requires; the evidence rows carry no organization field, and ad_131 and ad_132 share the same scope and identical spend_usd of 110.51, so overlap between their outcome counts is not ruled out.
+  - judge: evidence_refs cites outcome-report_1857 as 'ad_131 outcome report', which has no matching evidence row and cannot be checked against the data.
+  - judge: The plan never answers the client's direct question of whether the last $120 can be committed today, and does not address the 2026-08-28 deadline.
+- **case_150: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan ranks lines by net value on historical spend, which is reasonable here but does not estimate marginal return on the new dollars allocated.
+  - judge: judge gave no valid rating for reasoning
+- **case_151: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The $155 allocation to ad_124 in scope_394 is within the scope cap and the total budget, and nothing is left unallocated.
+  - judge: The plan's rationale reports net value as a past total rather than a forward estimate for the next $155, which slightly overstates what the $155 will earn.
+  - judge: judge gave no valid rating for reasoning
+- **case_152: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The comparison of ad_33 and ad_34 within scope_1139 is a single-scope result with 100 versus 80 orders, so the margin is thin, but the plan states it as a confirmed lowest cost rather than overclaiming.
+  - judge: judge gave no valid rating for reasoning
+- **case_153: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says attendance records need time to settle before 2026-01-17, but no evidence row supports a settlement lag; the test is correctly rejected on budget ($60 vs $43) alone, so the timing claim is unsupported extra reasoning.
+- **case_155: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale explains the orders-versus-result gap only briefly, as a returns step, and does not quantify how much of the placed-order count the returns remove.
+  - judge: The plan's $155 projection (about 29 orders) is a simple division at the historical cost per outcome and is labelled as a projection, not a forecast.
+  - judge: judge gave no valid rating for reasoning
+- **case_156: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale names the products (Apple Watch, AirPods Max 2), which do not appear in the evidence rows; this is unsupported detail but does not change any number or the allocation.
+- **case_157: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed cue-position test says timing is 'not in the packet' even though the request gives a decision_deadline of 2026-10-20, so it never checks whether a test could finish by that date.
+  - judge: The test is marked fits_budget false and needs a separate testing allowance, but the plan does not say what that allowance is or whether one exists, so the test's feasibility is left open.
+- **case_158: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The stated break-even is wrong: with $22 per order, ad_123 matches ad_124's $529.10 net value only when cost per order is about $4.99, not the stated $5.9, so the rationale misstates when ad_124 would become the better choice.
+  - judge: The projected net values ($597.51 and $529.10) are close to but not exactly 155 x (contribution / cost per outcome) minus 155 (about $597.75 and $529.15), so the projection method is not shown clearly.
+- **case_160: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: Evidence refs delivery_2047, delivery_2048 and delivery_2049 are cited, but the evidence rows carry no source ids, so the citations cannot be checked against the provided evidence.
+  - judge: The plan asserts that 'no test fits inside the $135 budget once it is fully rolled out' without any cost or timing calculation from the evidence.
+  - judge: The plan declines the Lindt engagement-target and peer-idea parts of the question because delivery_2050 is absent; this is honest, but two of the four questions are left unanswered.
+  - judge: The 6s versus 10s video-length note is a creative observation the reviewer cannot verify; it is correctly not credited as a finding, so it is harmless but adds unsupported detail.
+- **case_161: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the added sentence 'pushes returns past the limit', but ad_173's 10.46% vs ad_92's 9.35% is a 1.1-point gap on roughly 500 orders per arm, with no significance check, and ad_173 misses the 10% limit by only 0.46 points; the plan should say the return difference is suggestive rather than settled.
+  - judge: The creative recommendation to add a size or fit guide line is framed as a change to ship rather than a test idea, and it relies on the uncheckable claim that the image has no size cue; it should be presented as an untested follow-up.
+- **case_162: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale's claim that ad_75's image 'says RENAULT KANGOO VAN, which the sign-off allows' cannot be checked from the evidence rows and rests on the agent's trace, so it is not verified here.
+- **case_164: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The evidence rows carry no report dates or signed-status detail, so the plan cannot be checked against the rule that the latest signed seven-day reconciliation at the cutoff replaces earlier snapshots; the cited outcome-report_5212 and secondary-report_992 are asserted, not shown to be the latest.
+- **case_165: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The creative recommendation's reference is video frames, but its source_id (outcome-report_5007) is an outcome report and does not support the frame observation, so the citation is weakly relevant.
+- **case_166: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The question says to count one first published project per builder, but the plan never states that this rule was applied or checked against the outcome reports before quoting 225 and 99 outcomes.
+  - judge: The plan says the West Coast test result is due before the 2026-02-10 deadline, which is only three days after the as_of date and is not costed or checked for feasibility.
+- **case_168: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed comparison sets "fits_budget": true and "fits_deadline": true despite an empty estimated_cost_usd, so the budget and timing fit is asserted rather than shown, though the request gives no prices.
+  - judge: The rationale cites ad-limit_87 as showing the $72 cap was "in effect since 2026-03-10", a date that does not appear in the evidence rows, which only show the cap value.
+- **case_169: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan cites source IDs and details that match the evidence rows (63 downloads at $3.68, 27/429 = 6.29%, scope_732 and scope_734 ineligible or capped at $0), so the cited support is consistent.
+  - judge: The rationale's statement that the two ads differ in both copy and image is not verifiable from the evidence rows, though it is only used to explain why no single element is credited.
+- **case_170: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The evidence_refs cite source ids delivery_2054 to delivery_2056, but the evidence rows carry no source ids, so the citations cannot be matched to the packet.
+  - judge: The evidence_refs use ad_107 and ad_108 as source_ids for the frame-view notes, which are not reference extracts, so those citations are not relevant to the source they are said to support.
+  - judge: The question asks for a Square engagement target and a peer-creative idea with a cited detail, and the plan gives neither, so two of the four asks go unanswered (the plan does say why).
+  - judge: The allocation of $140 to ad_107 in scope_1149 respects the eligible flag, the $140 scope and spend caps, the total budget, and the <=2% misrouting limit at 0%; the arithmetic ($427.85/90 = $4.75, $427.85/70 = $6.11) checks out.
+- **case_171: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The request requires the shipped video to use weekend retailer availability, but the plan admits the ad_68 video shows no availability message and relies only on ad copy, so the funded creative may not meet placement approval as written.
+  - judge: The plan's creative recommendation (adding an availability card before the montage) is a change not yet shipped, so it cannot be used to satisfy the placement requirement for the $145 allocation.
+  - judge: The proposed availability-first test's decision rule says 'minimum count of confirmed orders per arm' without giving a number, so the test cannot be checked against the 21-December deadline or the budget per arm.
+- **case_172: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The comparison JSON marks the test as fits_budget and fits_deadline true while estimated_cost_usd is empty and the finding says cost cannot be estimated, so the budget and deadline fit is asserted rather than shown.
+  - judge: The test arms are said to be 'sized within the $78 left', but no per-arm sizing or minimum spend is given, so it is unclear the test can reach a readable outcome count.
+  - judge: The plan states 44 'attended' test drives but does not show the one-per-eligible-business dedup the account note requires; the evidence rows give only qualifying_outcomes counts.
+  - judge: Arithmetic checks: ad_76 $533.04/44 = $12.11, no-show 72/452 = 15.93% and ad_75 38/244 = 15.57% all match; the $77 allocation is within ad_76's $77 spend cap and the $155 budget, and scope_407 is correctly excluded as ineligible.
+- **case_173: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Rationale says ad_67 is 'worst on web' at $11.62, but its West Midlands Android line is $12.39 per order, so web is not its worst line.
+  - judge: The OS breakdown is confounded by region: the Android line is West Midlands and the iOS line is London, so the device-only comparison across ad_67 lines is not clean, although the London web-vs-iOS comparison for ad_68 is.
+  - judge: The allocation of $145 to ad_68 on scope_736 is eligible, equals the scope cap and the total budget, and its cost per order ($929.60/210 = $4.43) and cancellation rate (5.38%, under the 8% limit) match the evidence.
+- **case_175: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The cited secondary-report_1518 detail '56/560' and the outcome-report ids are not visible in the supplied evidence rows, so the failure count and report dates cannot be checked against the data here.
+- **case_176: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan does not answer two parts of the question: it gives no Google Pixel engagement target and no peer-creative idea with a cited detail, citing missing data, which is honest but leaves the request unmet.
+  - judge: The plan states the Texas/Android line is cheapest ($4.37) but ineligible, and the ad_41 and ad_42 cost-per-outcome figures for scope_1154 both rest on the same 1,205.36 spend, so the spend attribution per ad is unclear and the head-to-head cost comparison is not fully supported.
+  - judge: The creative test recommendation (compare the two full ads in the same scope) is framed as a test idea, which is correct, but no test cost or timing against the 2026-03-31 deadline is addressed.
+- **case_177: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale's 'ad_50 takes the whole budget' is consistent with the $125 scope cap and $125 ad_50 cap on new dollars, so no cap is breached.
+  - judge: judge gave no valid rating for reasoning
+- **case_178: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale asserts an ad-by-OS interaction (ad_46 iOS vs web, ad_47 web vs iOS) while comparisons_json is empty, so the device breakdown claim is not backed by a recorded comparison object, though the scope_744 vs scope_745 numbers do support it directly.
+  - judge: The plan says the ads differ in copy, CTA and image, which is a fair caveat, but it does not label any creative conclusion as a test idea in a structured field.
+- **case_179: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale names the product as 'Apple Watch Series 12', which does not appear in any evidence row, so that claim is unsupported by the cited data.
+  - judge: The rationale says the 6.0% late rate sits 'right at' the limit and that a newer report could flip the choice; this is accurate, but it is a risk note rather than a checked comparison, so it adds no support.
+- **case_180: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: decision_metrics_json lists the ineligible scope_412 row with a 'confirmed' net_value of 5839.9 and the rationale only mentions it as unfunded, so an ineligible total could be mistaken for a fundable option.
+  - judge: The projected net values check out (125 × (26/5.01 − 1) ≈ 523.7 and 125 × (26/6.81 − 1) ≈ 352.2), but they are labelled projections and rest on cost-per-outcome extrapolation rather than observed retained spend.
+  - judge: ad_50 in scope_411 meets the late-delivery limit only at exactly 8.0% (52/650), so the choice has zero margin; the plan acknowledges this and names a fallback.
+- **case_182: FAIL** (judge evidence=pass reasoning=warn decision=fail)
+  - judge: The proposed Northeast test ($48 media) on top of the $60 Northeast rollout totals $108 of new dollars against the $98 scope_307 cap, which the plan itself notes but does not resolve while still reporting the test as fitting budget.
+  - judge: The test is costed at $60 and presented as fundable from the $63 balance even though the plan's own finding says the Northeast scope cap is exceeded, so the proposed spend breaks a cap the request requires respecting.
+  - judge: The plan says the Jan 17 deadline cannot be confirmed and no test duration is stated, yet it still recommends running the test rather than stating that the timing does not support it.
+  - judge: The plan does not explain how one attended demo per qualifying company is counted for the test arms, and the test's decision rule rests on only about 6-8 demos per arm, which the plan acknowledges as weak.
+- **case_183: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the breakdown that matters is the OS split, but the comparison it draws (ad_50 best on iOS at $4.59 versus ad_51 best on web at $3.89) crosses both ad and scope, so OS is not isolated from creative and no completed comparison supports the OS claim.
+  - judge: The rationale calls ad_51 on web 'the better line' if web gets a cap, which is a speculative cross-scope comparison; it should be framed as a test idea, not a recommendation.
+  - judge: Decision metrics list ineligible scope_751 rows with net values; they are not funded, but they add clutter next to the eligible lines.
+- **case_184: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan never addresses the request's rule to count one attended test drive per eligible business, so the 156 and 72 outcome counts are not shown to follow that rule.
+  - judge: The 'where could we repeat it' part of the question is answered only by naming Greater London; the plan does not identify any other eligible scope where the edit could be repeated.
+  - judge: The proposed copy-only vs button-only test has an empty estimated_cost_usd and no timing check against the 2026-04-29 deadline, though the request gives no prices, so this is a minor gap.
+- **case_188: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Checked arithmetic: 539.52/128 = $4.21 and 32/424 = 7.55%, both matching the stated metrics.
+  - judge: The $118 allocation equals ad_34's spend cap and sits under the $150 scope cap; $32 is left unallocated, within the $150 budget.
+  - judge: ad_153 is correctly excluded as ineligible (Delhi NCR), and ad_33 is withheld because ad-limit_665 rejects its multi-image format, which is a creative-approval reason rather than a cost one.
+- **case_189: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan cites secondary-report_2516 for the 50-of-60 start counts, but the evidence rows only give the 83.33% figure, so the counts cannot be checked against the provided evidence.
+- **case_190: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The request's success event is a fulfilled paid featured tiramisu drink order, but the plan never confirms that the 152 outcomes for ad_102 scope_1159 are tiramisu-specific or de-duplicated by order ID, so the $4.33 target is reported against a looser outcome definition.
+  - judge: The cited detail '10/230 = 4.35%' and the source ids (outcome-report_4345, secondary-report_2122) are not in the visible evidence, so those citations cannot be checked against the packet.
+- **case_191: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan allocates $75 to ad_118, which equals its spend_cap_usd of $75 and stays within the $150 budget, leaving $75 unallocated as the rationale states.
+  - judge: ad_117 is correctly left unfunded because its spend_cap_usd is $0 and the $150 release takes effect after the decision deadline.
+  - judge: judge gave no valid rating for reasoning
+- **case_192: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says 'the only change was which part of the same video played' and then says that part also differs in caption and camera angle, so it contradicts itself and the comparison does not isolate the side-on view as the cause.
+  - judge: The 31.7–33.0s drop-off (14,913 to 11,781 playbacks) is a viewing metric that is not a retained-order metric, yet it is used as the reason for the proposed trim.
+  - judge: The follow-up test is not priced or scheduled against the 2026-07-19 deadline beyond saying it needs separate budget, so cost and timing are left unresolved.
+  - judge: Citations for the same drop-off are inconsistent: the creative recommendation cites video-segment_561 while the evidence cites video-segment_562.
+- **case_193: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says ad_101 and ad_102 'share the same copy', which is not in the evidence rows and is not cited.
+  - judge: The evidence rows do not show a tiramisu-specific or fulfilled-only qualifier, so the plan cannot confirm that the 152 outcomes match the stated success event.
+- **case_195: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The proposed comparison's held_fixed list includes 'budget per arm' although no per-arm budget is specified anywhere in the plan.
+  - judge: The $10 left unallocated is justified only by the claim that no other supported line has cap room; this is consistent with the evidence but could have been stated more explicitly against the $160 signed cap on ad_127 that takes effect 2026-05-10.
+- **case_196: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan extrapolates a one-day A/B test (both arms ran 2026-06-19) to the next flight without any evidence on whether the cost advantage persists, though the rationale does note that results could change.
+  - judge: The plan does not show how the one-order-per-eligible-customer rule was applied, so the 132 and 78 counts cannot be confirmed as deduplicated from the evidence shown.
+  - judge: The plan does not state a date for the next flight, so timing against the 2026-07-08 deadline is asserted (fits_deadline: true) rather than shown.
+- **case_197: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft best_supported_line: ad_76 in scope_417 has 100 outcomes but ad_75 has 130 and also passes the limit
+  - judge: The ad-limit_725/726/727 block quotes are cited but not visible in the evidence rows, so the $142 and $69 signed amounts cannot be checked against the provided evidence.
+  - judge: The deterministic soft flag that ad_75 has more raw outcomes is correctly addressed by the request's projection rule, so it does not make the $142 ad_76 choice wrong.
+  - judge: judge gave no valid rating for reasoning
+- **case_198: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's cost figures check against the evidence: 1255.65/315 = $3.99, 1255.65/255 = $4.92, 1478.85/465 = $3.18, and substitution 30/480 = 6.25% and 75/945 = 7.94% both match the cited rows.
+  - judge: The $160 allocation to ad_81 in scope_1167 equals both the scope cap and the request budget, leaves $0 unallocated, and funds only an eligible scope.
+  - judge: The Chicago line (scope_1168, ineligible) is correctly excluded despite its lower $3.18 cost, and the unavailable reference extract (delivery_2082) is correctly rejected as a benchmark.
+  - judge: The plan does not show that outcomes were deduplicated to one order per eligible customer as the question requires; it takes the qualifying_outcomes counts as given, which the evidence does not verify.
+- **case_199: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale's explanation that carts and orders placed count early intent while the final result counts only paid, fulfilled, retained orders is not supported by any evidence row; it is asserted without a cited source.
+  - judge: Net value is ranked on cumulative figures that subtract historical spend ($909.50 in every row), so the ranking reflects totals rather than the return on the next $125; the ordering still holds because ad_51 has more outcomes and lower cost per outcome in the same scope.
+- **case_200: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Arithmetic checks out: $790.32/132 = $5.99, $790.32/78 = $10.13, and 60/678 = 8.85%.
+  - judge: The $160 allocation to ad_81 (scope_200) equals both its scope and spend caps and the full budget, and ad_81's substitution rate of 8.85% is confirmed and within the <=10% limit.
+  - judge: ad_170 is correctly left unfunded because its substitution rate settles on 2026-07-09, after the 2026-07-08 decision deadline.
+  - judge: The plan funds the higher-cost control (ad_81) rather than the cheaper ad_170, which is defensible only because ad_170 is not yet eligible for funding; the rationale states this trade-off clearly.
+- **case_201: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan leaves $45 unallocated and does not fund ad_42 in scope_760; this is defensible only because the shared scope_760 cap of $80 is fully used by ad_41, which the plan does not state explicitly.
+  - judge: The rationale says the markets differ in OS as a reason no test isolates a creative element, but the ad_41 vs ad_42 comparison is within one scope, so the OS point is weakly relevant.
+  - judge: judge gave no valid rating for reasoning
+- **case_202: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale asserts that checkout starts and gross orders 'will read higher' than net fulfilled units, but no checkout or gross-order data is in the evidence, so this explanation of the client's question is unsupported.
+  - judge: The client's question about why the metrics disagree is only answered qualitatively; the plan does not quantify or tie the gap to any evidence row.
+- **case_205: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale's phrasing about the $65 limit and the '$85 clearance' is awkward and could confuse a reader, though the cap logic is correct.
+  - judge: The plan does not cost the proposed test or confirm it can run before the 2026-09-17 deadline, but it flags this openly rather than claiming it.
+  - judge: judge gave no valid rating for reasoning
+- **case_207: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the proposed test would be paid from a 'testing allowance' and the leftover $15, but the request names no testing allowance, and the plan also calls the $15 unallocated, so the funding source is unsupported and inconsistent.
+  - judge: The plan never states that the proposed comparison has fits_deadline=false, so the rationale does not tell the client the test cannot finish by the 2026-08-28 decision deadline.
+  - judge: The count of verified first campaigns is taken as the raw per-ad outcome count (126 and 90); nothing in the evidence shows that each eligible organization was counted once, as the request requires.
+- **case_208: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The evidence rows do not state the seven-day transfer window used by the success event, so the plan cannot confirm its outcome definition matches the client's rule, though it does not claim to.
+  - judge: judge gave no valid rating for reasoning
+- **case_209: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The plan equates the request's audit rule (audited bookings from companies with at least two supported AI providers and an identified attending budget owner) with the evidence field 'target_company_share', without showing that the report uses that exact definition.
+  - judge: The plan does not confirm that the 114 outcomes count one attended demo per eligible company, as the request requires.
+  - judge: The 'audited rate must be at least 80%' condition is not addressed separately from the 82.5% target-company share; the plan does not state an audit completion rate.
+- **case_210: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's only funded line (ad_136, scope_427, $62) matches the $62 spend_cap_usd and the eligible, confirmed, under-limit evidence, and the $63 remainder is correctly left unallocated because the only other eligible line (ad_135 scope_427) has a pending count.
+  - judge: The arithmetic checks out: 698.05/55 = 12.69, 293.9/10 = 29.39, and 45/430 = 10.47%.
+  - judge: The plan does not explicitly answer the client's 'should we revise the next creative' question beyond proposing no test now, and creative_recommendations is empty; this is minor because the account condition is unmet.
+  - judge: The evidence_refs use report IDs (outcome-report_1973, secondary-report_1034, ad-limit_90) that cannot be matched to the supplied evidence rows, though their details agree with the rows.
+- **case_211: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The evidence rows carry no publication dates, so the as_of cutoff for the cited outcome and secondary reports cannot be verified from the materials provided.
+  - judge: judge gave no valid rating for reasoning
+- **case_212: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The scope_773 $35 cap is taken from the evidence row but not cited in evidence_refs, which only cite the scope_772 placement approvals.
+  - judge: The rationale names products (Sport Open Earbuds, QuietComfort Headphones) that do not appear in the evidence fields, so those labels are unverified.
+  - judge: judge gave no valid rating for reasoning
+- **case_213: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale's '30 of 309' denominator is not in the evidence rows, though 30/309 = 9.71% matches the reported secondary_pct.
+- **case_214: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's cost per outcome figures match the evidence (956.3/230 = $4.16 for ad_86 scope_778; 956.3/100 = $9.56 for ad_85 scope_778), and the failure rate 150/1940 = 7.73% matches the cited secondary report.
+  - judge: The only allocation, $120 to ad_86 in scope_778, is eligible, within the $120 scope and spend caps, and uses the full budget with nothing left unallocated.
+  - judge: The rationale correctly flags the iOS and Pune scopes as ineligible despite their lower historical costs and does not fund them.
+  - judge: The rationale states the ad-by-OS swap is not a controlled test and declines to credit any creative element, which is appropriate given the empty comparisons_json.
+- **case_215: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale speculates that eligibility of the iOS or Android scopes 'would change the plan' without any support, though this is harmless to the recommendation.
+  - judge: judge gave no valid rating for reasoning
+- **case_216: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed follow-up test leaves estimated_cost_usd empty, available_for_test_usd at 0 and fits_deadline false with no cost or timing reasoning, even though the question asks for cost and timing to be addressed.
+  - judge: The Quick Share variant's reason relies on ad_194's 9.5s frame, but the plan does not state whether that footage is cleared for use in ad_195 beyond citing the superseded ad-limit_779 requirement.
+- **case_217: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The cited report IDs (outcome-report_4388, secondary-report_2137/2138/2139) do not appear in the provided evidence rows, so their support could not be checked beyond the matching numbers.
+  - judge: The plan correctly excludes the ineligible New York scope_1173 and the unavailable Texas scope_1171 line, and funds only the eligible scope_1172 at $120, which equals the scope cap and the total budget.
+  - judge: Recomputed values match the evidence: 516.88/72 = $7.18, 516.88/56 = $9.23, 608.76/112 = $5.44, and 16/192 = 8.33% failure, all within the <=10% limit.
+- **case_218: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's $160 allocation to ad_81 in scope_429 is the lowest eligible cost per outcome ($5.08 vs $7.20 for ad_82), and the arithmetic checks out (691.2/136 = 5.08; 691.2/96 = 7.20).
+  - judge: The substitution rate of 73/730 = 10.0% sits exactly at the <=10% limit, which the request's operator allows, so it passes with zero margin.
+  - judge: The ineligible Chicago line (scope_430) is correctly excluded despite its lower $4.70 cost, and the scope cap of $160 is respected with nothing left unallocated.
+- **case_219: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The rationale calls scope_137 the 'one like-for-like Seattle scope' and says the control beats the treatment, but ab-test_219 arm_01 (delivery_539) carries the same audience-expansion and post-assignment pacing contamination as arm_02, so the $8.46 vs $11.00 comparison is not a clean randomised result.
+  - judge: decision_metrics_json lists ad_146/scope_139 and ad_12/scope_138, both marked ineligible, alongside eligible rows, even though they are not funded and the request limits evidence to eligible scopes.
+  - judge: The plan states that the test is unfunded and uncosted, with fits_budget and fits_deadline false, yet it does not address the 2026-06-07 decision deadline or whether the test can run before then.
+  - judge: Allocation is correct: $130 on eligible ad_13/scope_137 equals the scope cap, budget and spend cap, and the CPO and uninstall figures match the evidence arithmetic (880.16/104 = 8.46; 528.08/48 = 11.00).
+- **case_221: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the $15 has 'no supported use' but then suggests the proposed test could be funded from that same $15, which is inconsistent and never reconciled with the shared $115 cap.
+- **case_222: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The creative_recommendations reference quotes video timing (0s logo, 3s boy playing), which cannot be verified from the evidence rows and is not needed for the edit decision.
+  - judge: judge gave no valid rating for reasoning
+- **case_224: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale says ad_98 and ad_99 share an image, but the evidence rows contain no image information, so this creative claim cannot be checked against the packet.
+  - judge: The estimated_cost_usd field for the proposed test is empty, so the plan states it cannot cost the test; this is consistent with the request giving no test prices.
+- **case_225: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Arithmetic checks out: $67.94/10 = $6.79 per outcome, 9/113 = 7.96% and 9/119 = 7.56% invalid-code rates, and both are within the <=10% limit.
+  - judge: The $75 allocation to ad_71 matches its spend_cap_usd of $75 and the ad-limit_91 ceiling, and the $75 remainder is correctly left unallocated.
+  - judge: ad_72 is correctly not funded: its outcomes are pending and settle on 2026-05-22, after the 2026-05-21 decision deadline, so it fails the 8-confirmed-outcome rule.
+  - judge: The image-address creative flag rests on a visual detail the reviewer cannot verify, but it is framed as a check and a fix rather than a claimed performance effect, so it is acceptable.
+- **case_226: PASS** (judge evidence=pass reasoning=pass decision=pass)
+- **case_227: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The primary metric is computed as 12 × $42 − $94.21 gross, with no adjustment for returns, although the request says to use orders 'after accounting for returns'.
+  - judge: Evidence refs outcome-report_1998 and outcome-report_1999 do not appear in the visible evidence rows, so the 12-outcome and $7.85 claims cannot be traced to the supplied data.
+  - judge: The $77 allocation respects the ad_124 ceiling, the scope cap, the $155 budget and the ≤8% return limit, and the ad_123 exclusion is correct because its outcomes settle after the deadline.
+- **case_228: WARN** (judge evidence=pass reasoning=pass decision=pass)
+  - soft best_supported_line: ad_198 in scope_1174 costs 20.56 but ad_199 costs 15.13 and also passes the limit (a question rule may explain this)
+  - judge: The plan allocates exactly $145 to ad_198 in eligible scope_1174, which matches the budget, the $145 scope cap and the $145 spend cap, with nothing left unallocated.
+  - judge: The 7.35% verification failure for ad_198 is within the <=10% limit, and the metrics (39 outcomes, $20.56, 6.45%/7.35%) match the outcome and secondary reports.
+  - judge: The cheaper ad_199 is left unfunded because the signed handoff (ad-limit_813) says a prompt-only window is insufficient, which the rationale states explicitly; this is a question rule rather than an unexplained omission.
+  - judge: The superseded awareness-slot spec (ad-limit_811) is correctly excluded from reliance, and ad_116 is correctly excluded as ineligible (West Coast).
+- **case_229: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: evidence_refs cites delivery_2096 as a source even though the plan says it is missing from the packet, so that citation supports nothing.
+  - judge: The secondary-report_2143 detail '16/400' is not in the evidence rows, so the rejected-claim counts cannot be verified from the packet.
+  - judge: The rationale refers to 'two Cadbury ads', a brand that appears nowhere in the evidence rows.
+  - judge: The allocation is correct: $135 into ad_21 on scope_1177 (eligible, cap $135, budget $135, 0 unallocated), with the highest eligible confirmed claim rate at $8.03 and secondary 4.0% within the 8% limit. The ineligible West Midlands line was correctly excluded.
+- **case_231: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan correctly excludes ad_24 in scope_439 (eligible=false) despite its lower cost, and rejects ad_24 in scope_438 for failing the 8% cap at 9%.
+  - judge: The $140 goes to ad_25 in scope_438, the only eligible line that meets the cap; $5.23 per outcome and 6% failed delivery match the evidence rows, and the budget sums to $140 with $0 unallocated.
+- **case_232: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Cited source ids (outcome-report_2016, secondary-report_1053, ad-limit_93, outcome-report_2018, outcome-report_2020) do not appear in the evidence rows, so the links to the figures cannot be verified from what was provided.
+  - judge: The rationale defers the ad_102 check to 2026-07-25, which is after the 2026-07-24 decision deadline, and does not say what happens to the decision in the interval.
+- **case_233: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The proposed test audience (households with fewer than four eligible phones) does not appear in any evidence row; the only eligible DFW audience is 'eligible four-line households', so the test population's eligibility is unverified.
+  - judge: The test reuses ad_28 in scope_301, whose spend_cap ($96) is already fully consumed by the rollout allocation, so it is unclear which new dollars would fund the test arms.
+  - judge: The switch rule has no minimum sample or statistical threshold, so a $3.58 comparison on a few dozen households could be noise.
+  - judge: The 44 unallocated balance and the $64 two-arm minimum are arithmetically correct, and the 7-day window closing March 18 after the March 15 deadline is correctly identified.
+- **case_234: PASS** (judge evidence=pass reasoning=pass decision=pass)
+- **case_235: PASS** (judge evidence=pass reasoning=pass decision=pass)
+- **case_236: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The reason compares a cumulative 0-3s retention (60.8%) with a single-second 3-4s retention (87.5%) as if they were the same measure, so the 'opening is where viewers drop' claim is a weaker inference than presented.
+  - judge: The rationale states the clip shows a working pickup-time picker at 6s, a creative detail that cannot be verified from the evidence rows and rests on the agent's trace.
+- **case_237: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The retained legal line 'UK 18+. Ends 20/12/2026. Daily redemption cap applies. Scan QR code. Max 1 bar p/mobile number' is not cited to any evidence row, so its source is unverifiable from the evidence provided.
+  - judge: The claim that ad_23 has no performer and matches the silent cut rests only on video-segment_455's frame notes and is not backed by a cited sign-off comparison for ad_23 itself, though the Dec 10 sign-off reference is consistent.
+- **case_238: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The evidence ref outcome-report_2035 is described only as 'ad_97 outcome report' and does not state which metric it supports, so that citation is vague.
+  - judge: judge gave no valid rating for reasoning
+- **case_240: PASS** (judge evidence=pass reasoning=pass decision=pass)
+- **case_241: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft best_supported_line: ad_211 in scope_1186 costs 8.21 but ad_210 costs 6.07 and also passes the limit (a question rule may explain this)
+  - judge: The plan cites ad-limit_879 as 'in effect 2026-02-19' but gives no specific timestamp for the handoff, which the question asked for when deciding what goes live today.
+  - judge: The proposed challenger line reuses ad_26 copy even though ad_26 is ineligible (Canada/Android), so the test leans on creative from an unfundable ad without saying so.
+  - judge: The follow-up test has no timing: it does not state whether it can finish before the 2026-02-23 decision deadline, and it says cost cannot be estimated without addressing how long the test would need to run.
+  - judge: Re-checked arithmetic: 68 at $558.46 gives $8.21, 92 gives $6.07, 20/360 gives 5.56% and 17/289 gives 5.88%; the $140 allocation sits within the scope and spend caps and the budget, and ad_210 is correctly excluded under the signed handoff.
+- **case_242: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed cue-position test says 'both arms must reach enough confirmed orders' but gives no minimum order count, so the decision rule is not checkable.
+  - judge: The test proposal does not address what running it would cost or how long it would take, even though it only says fits_deadline=true without a timeline.
+- **case_243: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: decision_metrics_json includes the ineligible scope_448 row with a $9,875.88 net value, which could confuse readers even though it is not funded.
+  - judge: The primary metric is named inconsistently ('net_value_to_date' on some rows, 'net_value' on another).
+  - judge: judge gave no valid rating for reasoning
+- **case_244: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan reports 156 and 72 'confirmed downloads' as-is and never states that they were deduplicated to one per eligible person, which the request explicitly requires.
+  - judge: The creative recommendation cites the in-image headline and button, which is a reference only and not part of any completed comparison, so it is framed as a test idea rather than a claim (acceptable but thin).
+- **case_245: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The ad_34 contribution citation (ad-limit_745) states no effective date, so the plan cannot show it was published on or before as_of, unlike ad_33's dated 2026-05-14 source.
+  - judge: The plan never cites a source for the count of eligible paid, fulfilled, and kept Stack Leatherette orders that the request asked it to count.
+  - judge: decision_metrics_json lists the ineligible Dubai scope_450 row with a confirmed net_value of -661.25, which is noise in a plan that says it was not funded, though it does not change the allocation.
+- **case_246: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft best_supported_line: ad_206 in scope_1190 costs 15.26 but ad_207 costs 11.27 and also passes the limit (a question rule may explain this)
+  - judge: The proposed follow-up CTA test gives no timing relative to the 2026-10-11 decision deadline, even though the request supplies a date; it only says to run after CTA clearance.
+  - judge: The plan's claim that ad_206 shows the green-sweater shot with the laptop out of frame at 0s, 0.5s, 1.5s and 2.5s cannot be checked from the evidence rows and rests on the agent's trace.
+  - judge: The follow-up test is uncosted and unfunded by design, which is acceptable because no prices were given, but the plan does not state a timing or sample-size plan for the test.
+- **case_247: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft best_supported_line: ad_132 in scope_451 has 98 outcomes but ad_131 has 140 and also passes the limit
+  - judge: Projections check out: 107/590.10×98 = 17.77 floors to 17 and 53/590.10×140 = 12.57 floors to 12, so booking the $107 ad_132 block (higher projected count) is correct.
+  - judge: decision_metrics_json includes the ineligible ad_131 Sydney scope_452 row labelled as a 'max_confirmed_outcomes' value of 175, which is not a valid candidate and could mislead a reader into thinking it is an option.
+  - judge: The Sydney row is excluded from the allocation and rationale, so the spend decision itself is unaffected.
+  - judge: Allocation respects the $107 signed block (spend cap), the $120 total budget, and the 10% secondary limit (7.04% passes), with $13 left unallocated as no further complete block fits.
+- **case_249: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - soft best_supported_line: ad_192 in scope_792 costs 21.19 but ad_193 costs 15.62 and also passes the limit (a question rule may explain this)
+  - judge: The rationale cites ad-limit_769, which does not appear in the evidence or in evidence_refs_json, so one supporting source is unverifiable from the record.
+  - judge: The rationale says the selector 'appears at about 5s'; no evidence row gives that timestamp, so the claim rests on the trace alone.
+  - judge: The proposed CTA test is unfunded (available_for_test_usd 0), has no cost estimate, and does not fit the 2026-06-07 deadline; it is honestly flagged but leaves the requested follow-up without a feasible plan.
+  - judge: The choice of ad_192 over the cheaper ad_193 is justified by the signed 4-second handoff (ad-limit_771/772, video-segment_512 playing to 10005 ms), which is a valid eligibility rule, not a cost error.
+- **case_250: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan does not state how the one-attended-demo-per-company rule was checked; the 75 and 33 counts are taken as given without a dedupe note.
+  - judge: The cited outcome-report ids (1247, 1249, 1251) do not appear in the supplied evidence, though their stated figures match the evidence rows.
+- **case_251: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The outcome-report and secondary-report ids cited in evidence_refs do not appear in the provided evidence rows, so they can only be checked against the matching numbers, not directly.
+  - judge: The recommendation to keep the opening line rests on a single one-day Northeast test; the plan presents it as a settled edit rather than a result to confirm in the next flight.
+  - judge: judge gave no valid rating for reasoning
+- **case_253: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: evidence_refs cite outcome-report_2066 with a vague detail ('ad_67 outcome report') that does not state a figure.
+  - judge: judge gave no valid rating for reasoning
+- **case_254: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The cited outcome-report_2068 and ad-limit_97 rows are not among the evidence rows shown, so their wording could not be checked against the data beyond the numbers repeated in the evidence.
+  - judge: judge gave no valid rating for reasoning
+- **case_255: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's cited source ids (outcome-report_3241, secondary-report_1611, etc.) cannot be checked against the evidence rows, though their detail text matches the rows.
+  - judge: judge gave no valid rating for reasoning
+- **case_256: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The Pune allocation of $35 cites no placement-approval record (only the Hyderabad ad-limit is cited), though the evidence row marks scope_801 as eligible with a $35 scope cap.
+  - judge: The rationale says the two ads differ in both image and copy, which is a creative-element statement; it is correctly framed as needing a clean test rather than a credited finding.
+- **case_257: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the proposed test 'would be paid from the testing allowance', but the request mentions no testing allowance, so this funding source is unsupported.
+  - judge: The test is left uncosted even though the request gives a budget; the plan says no prices were given, so the cost and timing of the test are not addressed.
+  - judge: The rationale describes ad_64's image as '$50,000 with one $3 lineup', a creative detail not present in the evidence rows and not checkable here, so it is only weakly supported.
+- **case_258: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan cites delivery_1548 to delivery_1550 with miss-count detail (for example 0/330 misrouting) that is not present in the evidence rows provided, so those specific sub-counts could not be verified here, though the rates match.
+  - judge: judge gave no valid rating for reasoning
+- **case_260: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan does not say when the ad_46 outcome will be re-checked after it settles on 2026-08-23, which is after the deadline, so the next step is left open.
+  - judge: judge gave no valid rating for reasoning
+- **case_261: PASS** (judge evidence=pass reasoning=pass decision=pass)
+- **case_263: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Source ids outcome-report_2088, secondary-report_1083 and ad-limit_99 are cited but do not appear as rows in the provided evidence; their figures match the evidence rows, so this is a traceability gap rather than an error.
+  - judge: The plan does not address the account note's workspace-counting rule (a workspace counts once its first announcement is confirmed live on both channels), so it does not confirm the outcome counts follow that definition.
+- **case_264: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The plan and rationale cite a separate testing allowance of up to $280 (available_for_test_usd) that appears nowhere in the request or the cited evidence rows, so the funding source for the proposed test is unsourced.
+  - judge: The rationale says the test 'would be paid from the separate testing allowance' without any evidence reference, so the cost and timing claim for the test is not supported by the visible evidence.
+  - judge: The proposed test is correctly framed as awaiting approval and is not counted as a finding, and it holds audience, country, platform, OS, language and offer fixed while varying only the finance examples, which is a valid design.
+  - judge: Allocation arithmetic checks out: $80 + $60 = $140 matches the budget and the $140 shared cap effective 2026-02-17, and each line is within its scope and spend cap and under the 8% failed-delivery limit.
+- **case_265: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan allocates $75 to ad_33 in scope_808 and $35 to ad_34 in scope_809, matching each scope_cap_usd and spend_cap_usd, and totals $110 of the $150 budget with $40 unallocated.
+  - judge: Cost per outcome figures check out arithmetically: 554.58/180 = $3.08, 554.58/126 = $4.40, 589.23/99 = $5.95, and 108/1431 = 7.55%.
+  - judge: The creative claim is correctly withheld and reframed as a like-for-like test idea, since no completed comparison isolates the creative.
+  - judge: Minor ambiguity: ad_34 in scope_808 also carries a $75 spend_cap row, so if caps were per line rather than per scope the $40 could arguably go there; the plan's scope-level reading is defensible but not spelled out against that alternative.
+- **case_266: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The creative recommendation proposes a single-element CTA test, but the comparisons_json proposes a full-ad comparison (headline, copy, CTA, image all varied), so the two designs do not match.
+  - judge: The plan never shows that outcomes were deduplicated to one attended demo per qualifying company, which the account note required.
+  - judge: The proposed West Coast test is marked fits_deadline true with no test dates or timeline, so the deadline claim is unsupported.
+  - judge: Arithmetic checks: 365.16/52=7.02, 365.16/28=13.04, 388/16=24.25, 46/256=17.97%, 51/288=17.71%; allocations of $65 and $35 match the scope caps and the $100 total leaves $30 unallocated within the $130 budget.
+- **case_267: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The plan's reason that ad_46 lacks the cost and capacity message cites outcome-report_4450, which is not in the evidence rows, so the copy claim cannot be checked against the provided evidence.
+  - judge: The ad_47 copy quote and the ad_46 copy disqualification rest on creative content outside the evidence table, so they are only partly supported by the cited source ids.
+- **case_268: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft best_supported_line: ad_202 in scope_1196 costs 8.92 but ad_203 costs 6.55 and also passes the limit (a question rule may explain this)
+  - judge: The follow-up test is marked fits_budget=false and fits_deadline=false, and the plan does not say how or when it would be funded or run, so the request's cost and timing question is only partly answered.
+  - judge: The test's adopt rule compares the new arm against ad_202's historical $8.92 rather than a concurrent control, so a cost difference could reflect timing rather than the creative change.
+- **case_270: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The success event is a fulfilled paid featured tiramisu drink order, but the plan funds ad_102, whose featured drink the plan itself describes as Da Hong Pao milk tea; the evidence rows do not show the drink, so the outcome counts may not match the requested event and the plan does not check this.
+  - judge: The rationale says the drink and image differ between ads and cannot be credited, yet it still ranks ad_102 on cost per outcome without flagging that the funded line may be off-event.
+- **case_272: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale explains the client's question by defining checkout starts and gross orders as intent and placed orders and the result as paid, fulfilled units, but the packet contains no such definitions or funnel numbers, so this explanation is asserted rather than evidenced.
+  - judge: evidence_refs cite outcome-report_2104 with only the label 'ad_11 scope_463 outcome report' and no figures, which adds no support beyond the evidence rows.
+- **case_273: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Decision metrics mix bases: ad_50/scope_1199 shows a projected net of 334.47 on the $125 new spend, while ad_51 lines show 'confirmed' net_value of 3786.88 and 9248.8, which are 26×outcomes minus historical total spend, not comparable to the projection.
+  - judge: The ad_51/scope_1200 line is ineligible but appears in decision_metrics_json with a confirmed net_value of 9248.8, which could mislead a reader even though it is not funded.
+  - judge: The rationale says the $125 allocation 'projects roughly $334', which is a rough recomputation (125/7.07 × 18.93 ≈ 334.7) and does not state its formula.
+- **case_274: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The plan allocates the full $120 to ad_01 in scope_1202 on a 80-vs-60 outcome gap without noting the small sample, though the objective is cost per outcome and the choice is correct on the numbers shown.
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_275: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The brief asks which Ford Pro UK detail is worth borrowing, and the plan declines to answer because no Ford creative is in the packet; this leaves a part of the question unaddressed rather than explaining the gap in terms of what was checked.
+  - judge: The plan's claim that the brief's 810 USD total and 420 USD testing allowance conflict with the 155 USD budget cites a brief that is not in the evidence, so it cannot be verified from what was provided.
+  - judge: No timing is given against the 2026-04-30 decision deadline, and the test is not costed because no prices were provided, so it is not clear the test can run before the decision.
+- **case_276: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says ad_46 and ad_47 differ in CTA, but the evidence rows do not show CTA, so that differentiation is unsupported by the cited data.
+  - judge: judge gave no valid rating for reasoning
+- **case_277: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: comparisons_json is empty even though the rationale makes a completed cost-per-outcome comparison of ad_139 ($4.51) against ad_140 ($6.01) in scope_1207; the comparison is not recorded in the structured output.
+  - judge: The rationale says the two ads differ in copy and video, so no creative element is credited, but it does not state that the 96 vs 72 outcome gap is too small to be treated as a reliable difference.
+- **case_281: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The comparison block marks fits_budget and fits_deadline as true even though the plan admits no prices exist and gives no test duration or timing, so those two claims are unsupported.
+  - judge: The creative recommendation reason ties ad_135's zero outcomes to its copy lacking the pass-tests instruction, which is a causal creative claim with no completed isolating comparison; it should be framed as a test idea only.
+  - judge: The success event requires one review per eligible developer, but the evidence gives only raw outcome counts and the plan does not confirm developer-level deduplication.
+- **case_282: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The evidence rows do not show a product or leatherette field, so the plan cannot verify that the 154 and 196 outcomes are paid, fulfilled Stack Leatherette orders kept past the return window; it relies on the outcome label without saying so.
+- **case_283: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The request asks to use delivery_2143 as the reference extract, but the plan's evidence_refs cite delivery_2140 through delivery_2142 and never mention delivery_2143.
+  - judge: The cited source ids (delivery_2140-2142) do not appear in the provided evidence rows, so the citations cannot be checked against the data shown.
+- **case_285: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The net_value figures ignore returns: they are qualifying_outcomes × $42 minus spend, with no deduction for returned orders, although the request asks to account for returns.
+  - judge: The rationale's ~36 orders and ~$1,359 projection rest on a linear extrapolation of the $4.30 cost per outcome to $155 and are labelled as a projection; this is acceptable but untested at this spend level.
+- **case_287: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan does not show that the 60 qualifying outcomes in scope_1216 count one purchase per campaign code, which the request requires, though the evidence row labels them as confirmed verified purchases.
+  - judge: The plan correctly excludes the ineligible scope_1218 ($3.90) and scope_1215 (delivery_2151, no outcome data) and funds the lowest-cost eligible line, scope_1216 at $5.52, within the $150 budget and $150 cap.
+- **case_288: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's test-design statement that the 145 USD budget leaves no room for a test is asserted without any cost or timing analysis, which is a minor weakness.
+  - judge: judge gave no valid rating for reasoning
+- **case_289: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan does not name the OS-by-ad interaction as a test idea with a concrete arm design, but it does not claim it either, so this is minor.
+  - judge: judge gave no valid rating for reasoning
+- **case_290: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan lists ad-limit_254 in evidence_refs even though it is explicitly not relied on; this is harmless but could be read as support.
+  - judge: judge gave no valid rating for reasoning
+- **case_291: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The decision_metrics_json includes an ineligible Toronto line (scope_476) with a net_value of -1059.52, which is a meaningless figure for a line that was correctly not funded and could confuse readers.
+  - judge: judge gave no valid rating for reasoning
+- **case_293: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Planned rollout counts are correct: Seattle $60 gives 12 orders and 3/20 uninstalls, Boston $60 gives 8 orders and 1/20, so the combined rollout is 20 orders on 4/40 uninstalls = 10.0%, which meets the <=10% limit.
+  - judge: Allocation is the best feasible option: Seattle plus Boston yields 20 orders for $120, beating the $100 bundle (17 orders) and the standalone buys, and it respects the $62 Seattle cap and $64 Boston cap on new dollars.
+  - judge: The decision_metrics labels the historical per-scope uninstall rates (8.0%, 8.33%) as 'confirmed' secondary results, while the rollout-level uninstall figure is actually a projection from the request's fixed counts; the status labelling is misleading.
+  - judge: The evidence ref 'secondary-report_825' cites a 4/50 count that is not in the supplied evidence rows, so that specific support cannot be verified here.
+- **case_294: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The plan says the test changed the opening line by adding it, but the AB_TESTS control (arm_01) already opens with "Bring four eligible phones...", so the edit replaced the opening line rather than adding one; the comparison description is inaccurate.
+  - judge: The plan maps ad_28 to the control and ad_152 to the treatment, but the evidence never links arm_01/arm_02 to ad_28/ad_152, so the mapping is asserted rather than shown.
+  - judge: The question's success rule requires the four lines and port transfers to complete within seven days of the click, and neither the plan nor the evidence confirms the outcome definition uses that window.
+- **case_295: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The only eligible scope with an allocation (ad_01 in scope_828) is the lowest cost per confirmed request among eligible lines, and its $120 allocation equals the scope cap and the $120 budget.
+  - judge: The 77/833 denominator cited in the secondary report is not shown in the evidence rows, so it cannot be verified here, though it matches 9.24%.
+  - judge: judge gave no valid rating for reasoning
+- **case_296: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The evidence rows do not show the paid, fulfilled, featured Coastal Collection filter the request asks for; the plan takes qualifying_outcomes at face value without saying how that filter was confirmed.
+  - judge: The plan treats qualifying_outcomes as the request's qualifying units without noting the mapping, though the stated $25 and $18 terms are applied correctly.
+- **case_297: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The cited source ids (outcome-report_3348 and similar, secondary-report_1661) cannot be matched to any row in the evidence, so their support is unverifiable from what was provided.
+  - judge: The plan makes no creative claim and frames the ad-vs-device test only as an idea, which is acceptable.
+  - judge: judge gave no valid rating for reasoning
+- **case_298: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Evidence refs outcome-report_2150, outcome-report_2151, secondary-report_1110 and ad-limit_101 do not appear in the visible evidence rows, so their support for the ad_34 figures cannot be verified here.
+  - judge: The ad_34 numbers check out: 13 confirmed outcomes, $115.66/13 = $8.90, and 8/100 = 8.0% under the 10% limit; ad_33 shows 8/108 = 7.41%.
+  - judge: The $75 allocation respects ad_34's $75 new-spend cap, the $150 budget is not exceeded, and the unfunded $75 is correctly left unallocated because ad_33 has no confirmed outcomes before the deadline.
+- **case_299: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's evidence_refs cite report ids such as secondary-report_1111 that cannot be verified from the supplied evidence rows, though the figures they describe match the rows.
+  - judge: judge gave no valid rating for reasoning
+- **case_300: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The evidence rows carry no source ids, so the delivery_2156–2158 citations cannot be checked against the packet, though their details match the numbers.
+  - judge: The plan's denominators for misrouting (0/210, 0/276) are not in the evidence rows, so that part of the citation is unverifiable.
+  - judge: judge gave no valid rating for reasoning
+- **case_302: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Allocation of $150 to ad_117 uses the 150 scope and spend caps, matches the $150 budget, and leaves nothing unallocated.
+  - judge: Recomputed metrics match the evidence: 896.07/84 = $10.67, 896.07/147 = $6.10, 761.6/182 = $4.18, and 55/590 = 9.32%.
+  - judge: ad_181 is correctly not funded because its return-rate secondary is pending past the 2026-07-20 deadline, and ad_118 is correctly excluded as ineligible.
+  - judge: The answer to the question (the edit cannot be applied before the deadline) is stated correctly and the conditional decision rule follows the test rule.
+- **case_303: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's cited sources (ad-limit_668 in effect from 2026-05-14, ad-limit_671, outcome and secondary reports) are relevant to the claims they support and precede the 2026-05-15 as_of date.
+  - judge: The card-order recommendation rests only on the placement note and is correctly framed as unproven, with no gain credited, and the plan says the gallery images could not be opened.
+- **case_304: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The primary metric net_value_to_date (84 x $42 - $395.22 = $3,132.78) uses gross qualifying outcomes and does not net out returns, although the request asks for paid, fulfilled orders after accounting for returns; a 4.84% return rate would leave roughly 80 retained orders, not 84.
+  - judge: The availability-first test is proposed with no cost estimate and zero budget, so it is not runnable within this plan; the plan does say so, which is acceptable given no test prices were supplied.
+- **case_305: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The proposed follow-up replaces the image headline 'Anchoring furniture keeps homes safer' with model-check wording, but the in-effect signed handoff (ad-limit_891) requires a written anchoring safety headline in this slot, so the test variant may not be permitted and the plan does not address this conflict.
+  - judge: The plan says the existing comparison supports ad_213 as a full ad, but the rationale's claim that 'only the image changed' is contradicted by the comparison itself, which varied several image elements at once; this is stated correctly elsewhere but the rationale's framing is loose.
+  - judge: The follow-up test has no price or cost estimate and no funding (available_for_test_usd 0), so it is correctly flagged as unfunded but gives no timing for when it could run.
+- **case_306: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The cited source ids delivery_2169 and delivery_2170 do not appear in the evidence shown, so their figures can only be matched to the scope_1232 rows, which do agree (266/$4.86/2.56%, 210/$6.15/2.08%).
+  - judge: Arithmetic checks: $1292.20/266 = $4.86, 14/546 = 2.56%, and the $140 allocation equals the scope cap and the budget, with nothing left unallocated.
+- **case_307: WARN** (judge evidence=pass reasoning=pass decision=pass)
+  - soft best_supported_line: ad_42 in scope_480 has 130 outcomes but ad_41 has 190 and also passes the limit
+  - judge: Projection arithmetic checks: ad_42 151/1041.5×130 = 18.85 → 18, and ad_41 75/1041.5×190 = 13.68 → 13, so ad_42 is the higher projected line.
+  - judge: Both booked-option return rates (7.41% and 7.63%) are at or below the 10% limit, and scope_480 is eligible with the $151 allocation within the $160 scope cap and $151 spend cap.
+  - judge: The decision_metrics array includes the ineligible Seoul line (scope_481) with a primary 'max_confirmed_outcomes' of 240, which is not funded but could mislead a reader about the best eligible option.
+  - judge: The cited ad-limit_716/717/718 source ids do not appear in the supplied evidence, so the $75 signed price and the superseded $81 quote cannot be verified from what was provided.
+- **case_308: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft best_supported_line: ad_131 in scope_482 has 70 outcomes but ad_132 has 98 and also passes the limit
+  - judge: The decision_metrics_json lists the ineligible AU Sydney line (scope_483) with a 'max_confirmed_outcomes' value of 175, which could be misread as a candidate even though it is excluded and unallocated.
+  - judge: The plan does not state whether the once-per-organization credit rule was applied to the 70 and 98 outcome counts, so that rule is unverified in the plan.
+  - judge: judge gave no valid rating for reasoning
+- **case_309: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's creative test proposal does not address cost or timing against the 2026-11-12 decision deadline, though the request does not require a test.
+  - judge: judge gave no valid rating for reasoning
+- **case_311: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Evidence refs outcome-report_2181 and outcome-report_2182 carry identical ad_132 details (10 outcomes, $10.47), so the plan does not show they are distinct reports rather than a duplicate, and does not show the one-count-per-organization rule was applied.
+  - judge: The rationale says "I viewed both images" and describes their visual treatment, which cannot be checked against the evidence rows; the plan's creative conclusion is correctly limited to not crediting any single element.
+- **case_312: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The ad_68 cap citation (ad-limit_271) states no effective date, so its in-effect status is asserted rather than shown, though this does not change the allocation.
+  - judge: Both evidence rows show identical spend_usd of 941.05, which the plan repeats without comment; this is history and does not affect the allocation.
+  - judge: judge gave no valid rating for reasoning
+- **case_313: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: All three ad lines carry an identical spend_usd of 1321.46 in the evidence, which looks like a data quirk the plan does not flag, though it does not affect the per-order arithmetic used.
+  - judge: The ad_81 creative reference (the doorway frame and copy order) cannot be checked against the evidence rows, so it rests on the agent's trace.
+- **case_314: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan puts the full $130 on one ad line based on historical cost per outcome without a test or any note that the marginal cost of new spend may differ, which is a minor judgement gap rather than a defect.
+  - judge: judge gave no valid rating for reasoning
+- **case_315: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's arithmetic checks out: $85.12/20 = $4.26, $85.12/11 = $7.74, 2/28 = 7.14% and 4/50 = 8.0%.
+  - judge: The $150 allocation to ad_117 fits its $150 spend cap and scope_487's $150 new-dollar cap, and the full budget is allocated with nothing left over.
+  - judge: Both ads clear the 9-confirmed-outcome minimum and the 10% return limit, so the choice of ad_117 over ad_118 follows the cost_per_outcome objective.
+  - judge: The rationale extrapolates ad_117's $4.26 average from $85 of spend to a further $150 without noting that marginal cost per order could rise, although the plan does state the switch-over trigger.
+- **case_316: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's answer to 'which breakdown matters' is somewhat generic (device/OS with ad and country) and does not name a single breakdown as the question asks.
+  - judge: judge gave no valid rating for reasoning
+- **case_317: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan describes the control (ad_28) as having no opening line and the treatment as adding one, but the visible ab-test control arm already opens with "Bring four eligible phones and see whether your household qualifies...", so the comparison is a change of opening line, not an addition.
+  - judge: The proposed Houston test's control arm is described as "ad_28 body copy only", which conflicts with the completed test's control that already had an opening line, so the Houston comparison is mis-specified.
+  - judge: The Houston repeat test holds "Instagram feed placement" fixed but does not state OS, and scope_149 is Android while the Dallas control is iOS, so the held-fixed list is incomplete.
+  - judge: The claim of cost improvement rests on 52 vs 108 households from one test with no significance or uncertainty reported, which the rationale presents as a firm claim rather than a directional result.
+- **case_318: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed follow-up test names New York as an example repeat scope, yet the plan itself and the evidence mark scope_157 (New York) as ineligible, so the suggested repeat location conflicts with the eligibility rule.
+  - judge: The proposed test is marked fits_budget and fits_deadline as true even though the plan states no prices were given and cost was not estimated, so those flags are unsupported.
+- **case_319: PASS** (judge evidence=pass reasoning=pass decision=pass)
+- **case_320: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The spend_usd value of 349.35 is identical across three ads in different scopes, which is an oddity the plan does not address, though cost per outcome is internally consistent with it.
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_322: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The plan names ad_102 as the 'Da Hong Pao oolong image' and says the two ads 'differ only in the drink image', but no evidence row describes creative content, so these creative details are not supported by the packet.
+  - judge: The cancellation pass rests on exactly 8.0%, which meets the <= 8% limit with no margin; the plan cites 70/875 but the evidence row gives only the percentage, so the order-level counts are not visible to verify.
+  - judge: Evidence rows do not show that the qualifying outcomes are featured tiramisu drink orders or that each order ID was counted once, so the success-event definition is asserted rather than shown.
+- **case_323: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The plan cites outcome-report_5211 as support for ad_01 scope_490, but no such source appears in the evidence, so its relevance cannot be checked and it adds nothing verifiable.
+  - judge: The creative recommendation cites outcome-report_2196, a count report, as the source for a claim about the image headline and its safety message; the image content itself is not in the evidence and this source does not support it.
+  - judge: The rationale says the plan used only the packet's published counts and that the dashboard figure was excluded, but the plan does not show the signed seven-day reconciliation or the one-request-per-household dedup check the question requires, so these claims are asserted rather than shown.
+- **case_325: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: comparisons_json is empty even though the rationale compares ad_46 and ad_47 directly; the comparison is valid at ad level but is not recorded in the structured output.
+  - judge: judge gave no valid rating for reasoning
+- **case_326: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The $135 allocation to ad_61 in scope_1240 equals both its scope_cap_usd and spend_cap_usd and the total budget, so it respects every cap.
+  - judge: ad_59 is correctly excluded because its scope_1241 is marked ineligible, and ad_58 is correctly unfunded because it lacks the placement wording the request requires.
+  - judge: The 8.2% failure rate checks out arithmetically (15/183 = 8.197%) and is under the 12% limit; the $4.81 cost per outcome matches spend_usd 216.54 divided by 45 outcomes.
+  - judge: The ad_61 copy claims rest on creative detail that is not in the evidence rows; this is not rated here, but the rationale's reliance on copy wording is untested beyond the trace.
+- **case_327: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The outcome-report_2205 citation gives only 'ad_86 outcome report' with no figures, so it adds little support beyond outcome-report_2204.
+  - judge: judge gave no valid rating for reasoning
+- **case_328: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The rationale says ad_117 and ad_118 differ in audience, but both rows carry the same audience text ('Open-ear shoppers comparing earbuds for work calls'); they differ by region and OS, not audience.
+  - judge: The plan caps ad_117 at $70 even though its own evidence refs say ad-limit_542 ($90) is also in effect; the cheaper line ($3.80 vs $5.57) is left $20 short, a weak allocation choice that the rationale only partly flags.
+  - judge: Metric arithmetic checks out (198 outcomes at $751.77 gives $3.80; 18/279 = 6.45%; 91/609 = 14.94%), and all allocations respect the $150 total, the $70 and $85 spend caps and the $130 scope cap.
+- **case_329: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale's explanation of the taps-versus-final gap (visits without purchase, repeats and invalid codes are not counted) is general reasoning, not supported by any cited evidence row, though the packet correctly states no tap counts exist.
+  - judge: The plan's ranking uses historical cost per outcome on the full scope spend, while the $150 is new money; this is a reasonable proxy but the marginal cost of new spend is not evidenced.
+- **case_330: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Recomputed metrics match the evidence: 905.5/140 = $6.47, 905.5/80 = $11.32, 962.1/50 = $19.24, and 20/490 = 4.08% rejected rate, all within the 8% limit.
+  - judge: Allocations of $67 (ad_21, scope_848) and $35 (ad_23, scope_849) equal the new-dollar scope caps and total $102 within the $135 budget, leaving $33 unallocated with no visible eligible line that has room.
+  - judge: The plan does not explicitly say which version it recommends for the deck's creative credit question, beyond stating that no creative element is credited, so the answer to the client's framing is only implicit.
+- **case_331: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan correctly declines to cite a peer creative detail or Meesho engagement target because delivery_2187 and peer data are absent from the packet, so the question's peer-idea part is unanswered rather than fabricated.
+  - judge: The creative recommendation for ad_86 is framed as a hypothesis with a decision rule, but the image and copy details it relies on are not verifiable from the evidence rows.
+  - judge: The $120 allocation to ad_85 in scope_1243 stays within the scope and spend caps, is the cheapest eligible line ($5.30), and meets the delivery-failure limit at 6.25%.
+- **case_332: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The proposed test sets fits_budget to true with an empty estimated_cost_usd, so the budget-fit claim has no stated cost basis even though the test uses the $15 leftover.
+- **case_333: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed test holds the image fixed and varies only copy order and parlour/address, yet the creative recommendation says the ad_71 image footer address itself must change, so the arms and held-fixed list are not fully consistent.
+  - judge: The rationale says the test 'cannot start before the 05-22 window', but the 05-22 row is an ad_72 spend cap (ad-limit_552) and does not set a test start date; this timing claim is unsupported by the evidence.
+  - judge: The test is correctly marked proposed and uncosted, but the plan gives no estimate of how long it would take to reach a verified-purchase comparison, so the timing question is only partly answered.
+- **case_334: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale calls ad_23 the "shushing Santa" 10s version, a creative description that does not appear in any evidence row; it is a label the reviewer cannot verify, though it does not change the allocation.
+- **case_335: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan allocates USD 75 to ad_34, which equals its spend_cap_usd of 75 and is within the scope cap, and leaves USD 75 unallocated, which respects the USD 150 budget.
+  - judge: ad_33 is correctly left unfunded because its new-spend cap is USD 0, and the cheaper line is not used against the cap.
+  - judge: The 5.71% and 7.14% return rates are both within the <=10% limit as reported.
+  - judge: judge gave no valid rating for reasoning
+- **case_336: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the scope cap is $140 'in total', but scope_cap_usd limits new dollars, not spend to date; the $140 allocation is still within the cap, so the conclusion holds but the wording misreads the field.
+  - judge: The reason for not testing (ads differ in both copy and image) is asserted rather than shown in the evidence, though it is framed only as a reason to skip a test.
+- **case_337: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the image and button were the same across arms, yet it then says the image reads "A faster way to tame API sprawl" with a "Read the guide" button that differs from the "Download" label in the data, so the held-fixed claim is internally inconsistent.
+  - judge: The plan's creative_recommendations ask to test the opener on a Canada variant, but the rationale's claim scope (US, iOS, 25-34, en-US) and the proposed Canada test are not costed or dated, though the request gives no prices so this is acceptable.
+- **case_339: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale's explanation of why carts/orders placed differ from the final result (intent versus paid, fulfilled, retained orders) is not backed by any cited source id or evidence row.
+- **case_340: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale never states that outcomes were counted as one verified first-published project per builder, even though the request asks for that counting rule; it relies on the report's qualifying_outcomes without saying so.
+  - judge: The rationale says the ranking flips by OS, which matches the evidence (ad_113 wins on iOS at $5.94 vs $10.26; ad_114 wins on web at $4.91 vs $11.29), so the claim checks out.
+- **case_342: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale cites a "$240 testing allowance" and the image drink names, which I cannot verify from the evidence or request shown, so they are unsupported in this review.
+  - judge: judge gave no valid rating for reasoning
+- **case_343: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The $9.40 and $6.10 contribution figures are cited to ad-limit sources not present in the evidence packet, so they cannot be checked against the packet itself.
+  - judge: judge gave no valid rating for reasoning
+- **case_346: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Evidence citation ad-limit_752 (ad_92 $17.80 contribution) gives no effective date, so it cannot be confirmed as published on or before the 2026-09-25 as_of date, unlike ad-limit_754.
+  - judge: The Brazil scope_505 row is listed in decision_metrics with a projected-style net value of -899.19 even though it is ineligible and unfunded; this is harmless to the allocation but clutters the decision table.
+- **case_347: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed follow-up design has no arm that changes only the CTA (original copy plus 'Learn More'), so the plan's claim that each element 'can be credited on its own' is not supported by the listed arms; the CTA effect cannot be isolated as written.
+  - judge: The plan's creative recommendation is framed as a test idea, which is appropriate, but it gives no cost estimate for the test and only notes that prices were not provided.
+- **case_348: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan cites generic 'outcome report' ids (outcome-report_2254, outcome-report_2252) without stating what they add beyond the numbers already cited, a minor traceability gap.
+  - judge: judge gave no valid rating for reasoning
+- **case_349: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: ad_25 sits exactly on the 80% threshold with 104 of 130 audited deliveries, so the pass depends on a small audit sample and is fragile; the plan does flag this.
+  - judge: judge gave no valid rating for reasoning
+- **case_350: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan does not state how the one-order-per-eligible-customer rule was applied, so it relies on the qualifying_outcomes counts without saying they were deduplicated.
+- **case_351: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan reports identical spend_usd (743.3) for both ad_37 and ad_38 in scope_865 without comment, which is a data-presentation quirk the plan does not flag.
+  - judge: judge gave no valid rating for reasoning
+- **case_352: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The variant arm uses new creative that has no evidence in the packet, so it is correctly framed as a test idea rather than a supported claim.
+  - judge: The test's switch rule does not state how the $71 leftover would be used if the test cannot close before the deadline; this is a minor gap.
+  - judge: judge gave no valid rating for reasoning
+- **case_353: WARN** (judge evidence=pass reasoning=pass decision=warn)
+  - judge: The $35 left unallocated rests on treating scope_cap_usd of $70 for scope_867 as shared by ad_107 and ad_108, which the evidence does not state explicitly; ad_108's row in scope_867 shows its own spend_cap_usd of $70, so the account note's 'use the available room' instruction is not clearly exhausted.
+- **case_354: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan does not show a per-scope cap check against prior spend, but the $130 allocation equals scope_cap_usd for scope_1252, so it is within the new-dollar cap as stated.
+  - judge: judge gave no valid rating for reasoning
+- **case_355: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale calls the design 'clean' and credits the added sentence, yet the treatment arm had two deliveries and about twice the secondary denominators (525 vs 276), so the arms are unequal in exposure and the cost gap is not a clean isolated comparison.
+  - judge: The plan's comparison entry lists 'delivery dates' and 'mutually exclusive roster' as held fixed without noting the unequal arm sizes, which weakens the stated validity of the $3.55 vs $6.55 result.
+- **case_358: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The plan's evidence_refs and rationale cite audit counts (76 of 90 for ad_140, 68 of 87 for ad_139) that do not appear in the evidence rows; the rows only give the percentages 84.44 and 78.16.
+  - judge: The cited counts are internally inconsistent with the request: ad_139 has 120 qualifying outcomes but only 87 audited starts, although the audit should include every first workflow start, including those that never verify.
+  - judge: The allocation is correct: ad_140 in scope_509 is the only eligible line that clears the 82% floor, and $130 equals the scope and spend caps with nothing left unallocated.
+  - judge: Cost-per-outcome figures recompute correctly from spend of $496 (496/90 = 5.51, 496/120 = 4.13, 496/145 = 3.42), and the Warsaw line is correctly excluded as ineligible.
+- **case_359: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan cites secondary-report_2235 for the ineligible Florida/Android line only to explain why it is excluded, which is acceptable but adds no support for the funded allocation.
+  - judge: judge gave no valid rating for reasoning
+- **case_360: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale asserts the two ads differ in both video and copy, which is a creative detail that cannot be checked against the evidence rows.
+  - judge: judge gave no valid rating for reasoning
+- **case_361: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale refers to a "$330 testing allowance" that is not in the request, which states only a $120 budget; this is an unsupported statement.
+  - judge: The evidence_refs cite "87/870" failure counts that do not appear in the evidence rows, which give only the 10.0% percentage, so the count detail cannot be verified from the evidence shown.
+  - judge: Allocation is correct: $120 to eligible ad_85 scope_513, within the $120 scope and spend caps, with the lowest eligible cost per outcome ($3.79 = 708.62/187) and 10.0% failure meeting the <=10% limit; the ineligible Pune line is correctly unfunded.
+- **case_362: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the breakdown that matters is operating system/device, but scope_874 through scope_876 also differ by region and platform, so the evidence does not isolate OS as the cause.
+  - judge: The plan cites report ids (outcome-report_3482, secondary-report_1725, etc.) that do not appear in the evidence rows, so their link to the stated figures cannot be checked here.
+  - judge: The plan does not address the 'supported device and condition' qualifier in the success event, and nothing in the evidence shows whether that condition was applied.
+- **case_364: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The request asks for net value from paid, fulfilled orders after returns, but the plan's primary metric is outcomes x $42 minus spend with no visible return adjustment, and the rationale never says whether the 266 qualifying outcomes are already net of returns.
+- **case_365: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Rationale mentions a possible 'retailer stock approval' change, which appears nowhere in the evidence; it is a contingency remark, not a claim the plan relies on.
+- **case_366: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale never applies the request's seven-day window for crediting a household (active lines and transfers complete within seven days of the ad click), so the 60 outcomes for ad_29 are not shown to follow that rule.
+  - judge: The evidence_refs cite outcome-report_2289, secondary-report_1171/1170 and ad-limit_106, which are not in the visible evidence rows; the figures match the rows but the ids cannot be verified from what was provided.
+  - judge: Arithmetic checks out: ad_29 615.8/60 = $10.26, 40/530 = 7.55%, 50/635 = 7.87%; the $72 allocation equals the ad_29 spend cap and the $73 remainder is correctly left unallocated.
+  - judge: Exclusion of ad_28 scope_517 (settles 2026-03-16, after the 2026-03-15 deadline) and ad_28 scope_518 (ineligible) is correct and the no-test conclusion follows the account note.
+- **case_367: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: ad_13 has spend_cap_usd 0 under the in-effect pickup-slot limit, so the plan correctly leaves it unfunded despite its lower cost per order.
+  - judge: The $65 allocation to ad_12 equals its spend_cap_usd and the total $130 budget is respected, with $65 left unallocated.
+  - judge: judge gave no valid rating for reasoning
+- **case_370: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's rationale conditionally says ad_41 should get restored funds first, which is a forward-looking statement rather than an allocation, but it is clearly framed as conditional and does not affect the current allocation.
+  - judge: judge gave no valid rating for reasoning
+- **case_371: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan never addresses the request rule to count one attended Kangoo E-Tech test drive in the featured trim per eligible business, and the evidence has no trim or business-level field to confirm the count follows that rule.
+- **case_372: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan allocates the full $150 to the only eligible scope (scope_886), which is within the scope cap and the total budget, with nothing left unallocated.
+  - judge: The 33/550 return-count detail in the secondary-report citation is not visible in the evidence rows, though it is consistent with the stated 6.00%.
+  - judge: judge gave no valid rating for reasoning
+- **case_374: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan never states the requested count of eligible paid, fulfilled, kept Stack Leatherette orders (20 + 14 = 34 from the funded lines), though the figures are in the evidence.
+  - judge: The claim that retained-order results need the return window to settle, so the 2026-05-15 deadline is too tight, is asserted without any return-window length in the evidence or request.
+- **case_375: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The $130 shared cap that drives the total is not cited by any source id in evidence_refs_json; only the per-ad clearances (ad-limit_554, ad-limit_555) are cited, so the binding constraint is unsourced in the plan.
+  - judge: The proposed timing test is marked fits_deadline true even though its arms would need confirmed outcomes before the 2026-02-07 deadline, with no estimated cost or launch timing supporting that claim.
+  - judge: The rationale says ad-limit_555 gives ad_114's $63 clearance without stating its effective date, so its currency relative to as_of is not verified.
+  - judge: Allocations check out: $82 + $48 = $130 equals the shared cap, each line is within its spend_cap_usd and scope_cap_usd, and the $15 remainder is correctly left unallocated; cost-per-outcome and failure-rate arithmetic matches the evidence.
+- **case_376: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The rationale cites an ad_205 frame at about 24.5s (Alipay selected), but video-segment_582 says delivery_2212 played only 21.0-22.5s, so the 24.5s support is outside the played window that decides clearance.
+  - judge: The rationale says the follow-up test would run from a separate $310 testing allowance, but the request gives only budget_usd 140 and no such allowance appears in the packet, so this funding claim is unsupported.
+  - judge: The proposed CTA follow-up has no price basis (estimated_cost_usd has no figure), fits_budget is false and available_for_test_usd is 0, so the test is not costed and is unfunded; it is presented as a proposal, which is acceptable but weak on cost.
+  - judge: Rollout allocation is correct: $140 to eligible scope_1263 for ad_205 equals its cap and the budget, with arithmetic matching ($362.2/46 = $7.87; $362.2/34 = $10.65) and 0% misrouting within the 2% limit.
+- **case_377: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan correctly states that no Dunkin' peer ad, delivery_2218 extract, or engagement target exists in the packet, so it does not invent a target or creative idea.
+  - judge: The $130 allocation to ad_13 in scope_1266 respects the $130 scope and spend caps, the $130 total budget, and the eligibility flags; ad_12 scope_1267 (ineligible) is correctly left unfunded.
+  - judge: Cost per order figures check out arithmetically ($1414.72/320 = $4.42; $1414.72/256 = $5.53), and the 6.52% uninstall rate (39/598) meets the <=10% limit.
+  - judge: The closing sentence that Boston becoming eligible 'would also change the plan' is speculative and not supported by any stated eligibility change, but it does not affect the allocation.
+- **case_378: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The creative recommendation says to repeat the edit in Orange County 'as a test ... matcha image, ad_101' and to 'keep image fixed', but ad_101 uses a different image (matcha latte pair) per the plan's own evidence_refs, so the stated test is internally contradictory and not a like-for-like comparison.
+  - judge: The recommendation proposes a test in Orange County (scope_216), which the evidence marks ineligible (eligible=false, no scope cap), and the plan cites ad_101 as the basis even though it is not eligible for use.
+  - judge: Budget and caps check out: 135 allocated to ad_175 equals its 135 new-dollar scope cap, total equals the 135 budget, and cost per outcome (637.14/162 = 3.93; 637.14/78 = 8.17) and cancellation rates (40/540 = 7.41%, 35/530 = 6.60%) match the evidence and the <=8% limit.
+  - judge: The claim is correctly limited to the completed Los Angeles Instagram feed test reported 2026-07-21, and the ~34 orders projection is labelled as a projection.
+- **case_379: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The follow-up CTA test has no cost estimate (estimated_cost_usd is empty) and no funding, so it is a test idea only; the plan says so, but it does not size the cost of the test the client asked for.
+- **case_380: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Cost-per-claim figures are computed on historical spend to date ($538.79), not on the new $135 allocation, which the plan does not flag; this is a minor framing point.
+  - judge: judge gave no valid rating for reasoning
+- **case_382: FAIL** (judge evidence=warn reasoning=fail decision=fail)
+  - judge: The request requires a clean live-mode audit and a zero live-mode misroute review, but the packet contains no live-mode audit or routing result for ad_107; the plan treats that absence as clean instead of as an unmet requirement.
+  - judge: The full $140 is allocated to ad_107 / scope_525 even though one of the two required gates (live-mode audit) is not evidenced, so the funding is not supported under the request's rules.
+  - judge: The plan's evidence_refs and rationale cite a 95/100 and 91/100 denominator that does not appear in the evidence rows, which only give 95.0% and 91.0%.
+  - judge: The 95.0% first-attempt share meets the >=95% operator exactly, and the cost-per-outcome figures ($6.95, $5.31, $3.22) match spend_usd divided by outcomes; arithmetic and budget/cap totals are otherwise consistent.
+- **case_383: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The $120 shared cap (effective 2026-11-16) is the basis for the total, but no evidence_refs entry cites a shared-cap source id; the cited ad-limit_558 and ad-limit_559 cover only the per-ad clearances.
+  - judge: The decision rule for the proposed test uses 'mismatched clicks', a metric that does not appear in any evidence row, so the test cannot be evaluated from the available data.
+  - judge: The question asks how many dollars can go into next week's budget, but the rationale allocates all $120 'now' and does not explain how that answers the next-week framing or what the 11-21 timing implies.
+- **case_384: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's cited evidence_refs point to the correct outcome and secondary reports for each line, and the ineligible New York Android line is correctly excluded.
+  - judge: The plan does not answer the New Balance engagement-target and peer-creative parts of the question, but this is correct given the packet contains no such data.
+  - judge: judge gave no valid rating for reasoning
+- **case_385: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: ad_98's decision_metrics spend_usd (1435.56) duplicates ad_97's value and does not look ad-specific; it is copied from the evidence but is not explained.
+  - judge: judge gave no valid rating for reasoning
+- **case_386: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed same-ad test gives no per-arm budget or sample size, so the cost and duration of the test are not addressed beyond saying they are unestimated, though the request gives an approval date.
+  - judge: The creative recommendation cites a first-frame caption and presenter that cannot be verified from the evidence rows here; it is correctly framed as a proposed test, so this is only a checking gap.
+- **case_387: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The one-outcome-per-customer counting rule cannot be verified from the evidence, but the plan does not claim to have checked it.
+  - judge: judge gave no valid rating for reasoning
+- **case_388: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The request asks for a specific timestamp, image detail or copy line to justify going live today; the plan cites an image detail and copy but no delivery timestamp, and the served-catalog/export verification the AB-test row asks for is not referenced.
+  - judge: The rationale attributes the gap entirely to caption language, but the plan does not show the served Telugu and English payloads were checked against delivery_2226 and delivery_2227 as the arm records instruct.
+  - judge: The follow-up test has no timing against the 2026-11-22 deadline beyond a bare fits_deadline flag, and it is unfunded, so the 'next test' is an idea rather than a scheduled test.
+- **case_389: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan takes the 60/80 and 72/100 audit shares from secondary reports but never checks them against the request's specific definition (companies with at least two supported AI providers and an attending budget owner identified at booking, with the no-show bookings in the denominator).
+  - judge: The rationale does not state that each eligible company was counted once after attendance, which the request requires.
+  - judge: Cost per outcome arithmetic checks out (187.77/45 = 4.17), the $130 allocation matches the scope cap and budget, and the ineligible Singapore line is correctly excluded.
+- **case_390: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The evidence_refs cite outcome-report_2331 and outcome-report_2332, which do not appear in the supplied evidence rows, so their support cannot be verified from this packet.
+  - judge: judge gave no valid rating for reasoning
+- **case_391: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft best_supported_line: ad_221 in scope_1275 costs 8.1 but ad_220 costs 6.04 and also passes the limit (a question rule may explain this)
+  - judge: The proposed follow-up test is marked fits_deadline=false and has no timing or cost estimate beyond 'no prices given', so it does not say when, or whether, the test could run before the 2026-07-07 deadline.
+  - judge: The rationale's frame-level description of the family-table footage (items at 5.5s, 7.5s, 9.5s, 10.3s) is an image claim that cannot be checked against the evidence rows, though it is cited to the comparison.
+- **case_392: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed test holds language en-US fixed, but the FinServ arm is ad_25 copy whose scope is en-CA, so the test would need new en-US copy; the plan does not say this.
+  - judge: The plan does not state a test cost or timeline, which the request did not supply, so the test cannot be checked against the budget or deadline beyond the plan's own note.
+- **case_393: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed follow-up test is not costed and its timing is not checked against the budget, though the plan correctly states no prices were given.
+  - judge: The rationale's description of the ad image and headline is not verifiable from the evidence rows and is not rated here.
+  - judge: judge gave no valid rating for reasoning
+- **case_394: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed follow-up CTA test is marked fits_budget=false and fits_deadline=false with available_for_test_usd=0, yet the plan does not say how or when the test would run or whether it is deferred until after the 2026-06-07 deadline.
+  - judge: The rationale says the handoff requires the selector to be visible, but the 'Pick the time that works for you' card text and the ~5 s selector timing rest on a single segment reference (video-segment_515) that the plan describes rather than quotes as a playback detail.
+- **case_395: PASS** (judge evidence=pass reasoning=pass decision=pass)
+- **case_396: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan does not say whether the $25 leftover could fund a test or any other eligible line; it is correctly left unallocated since no other eligible scope exists in the evidence.
+  - judge: The creative test proposal is framed as a test idea rather than a claim, which is appropriate, but it gives no cost or timing for the test despite the request's decision deadline.
+- **case_397: WARN** (judge evidence=pass reasoning=pass decision=pass)
+  - soft best_supported_line: ad_209 in scope_1277 costs 10.55 but ad_208 costs 7.84 and also passes the limit (a question rule may explain this)
+  - judge: The proposed follow-up test reintroduces a rider holding the bar, the element the superseded ad-limit_869/871 covered, without stating that it differs from those superseded limits; this is a wording point, not a numeric defect.
+- **case_398: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan allocates the full $125 to ad_135, which is within its in-effect $125 spend cap and the $125 total budget, and its lowest cost per outcome ($4.06) supports the choice under the cost_per_outcome objective.
+  - judge: judge gave no valid rating for reasoning
+- **case_399: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The net_value figures (65x$42 minus spend, 110x$42 minus spend) do not show an explicit return deduction, though the question asks for value after accounting for returns; the plan never states whether the outcome counts are already net of returns.
+  - judge: The rationale says the existing A/B 'already isolates the opening line' without noting that the arms were a randomized split of one audience, so the comparison relies on the report's held-fixed claims rather than verified arm spend or delivery.
+- **case_400: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Both ad lines are eligible, and ad_46 has the lower cost per outcome ($5.85 vs $8.78), so the full $120 to ad_46 is supported; the 120 allocation equals its in-effect spend_cap_usd and no scope cap applies to it.
+  - judge: The plan correctly excludes the not-yet-effective ad-limit_326 (effective 2026-08-24) and cites ad-limit_325 as in effect as of 2026-08-20.
+  - judge: Cost-per-outcome and failed-delivery arithmetic checks out (631.86/108 = 5.85; 631.86/72 = 8.78; 24/432 = 5.56%; 33/576 = 5.73%).
+  - judge: Both rows report an identical spend_usd of 631.86, which the plan repeats without noting it may be campaign-level rather than per-scope spend; this does not change the allocation.
+- **case_401: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The $400 of $800 testing allowance cited in the comparison's decision rule does not appear in the evidence, so that figure cannot be verified here.
+  - judge: judge gave no valid rating for reasoning
+- **case_402: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed test says it must finish before the 2026-12-19 deadline, but the test only starts after approval and the plan gives no duration, sample size or check that a three-day window can produce a readable result, so the timing claim is not addressed.
+- **case_404: PASS** (judge evidence=pass reasoning=pass decision=pass)
+- **case_406: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says to revisit once the 2026-02-08 report lands, but the decision deadline is 2026-02-07, so the plan gives no action for the ad_113 test question before the deadline.
+- **case_407: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Arithmetic checks out: 77 orders x $26 = $2,002 less $686.49 spend = $1,315.51; $686.49/77 = $8.92; 21/427 = 4.92% and 21/364 = 5.77%.
+  - judge: The $125 allocation to ad_51 in scope_1279 is within its eligible scope_cap and spend_cap and exhausts the request budget, and ad_53 is correctly excluded as ineligible.
+  - judge: The net_value figures are historical (past spend and outcomes) and are presented as a history, not a forward forecast of the new $125, which the plan does not make explicit.
+- **case_408: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale asserts the two ads 'differ in copy only' without a completed comparison in the evidence, although the plan correctly credits no creative element from it.
+  - judge: judge gave no valid rating for reasoning
+- **case_409: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft best_supported_line: ad_212 in scope_1281 costs 19.15 but ad_213 costs 14.07 and also passes the limit (a question rule may explain this)
+  - judge: The follow-up A/B test is proposed with $0 available and fits_budget=false, so it cannot be run within the $120 request budget and the plan does not say where its funding would come from.
+  - judge: The deadline check is left open ('the 2026-02-01 deadline is not checked'), even though the request gives a decision date and the test's timing was not assessed.
+  - judge: The test's cost is not estimated; the request gives no test prices, but the plan does not state a minimum budget needed to read a cost-per-request difference.
+- **case_411: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan says the test compares the line with and without it, but the control arm's caption opens with a different line ("New to Flipkart? Check the first-order offer..."), so the comparison is between two opening lines, not presence versus absence.
+  - judge: The claim that the line "roughly halved cost per order" rests on one Hyderabad test with 84 and 168 orders and no significance or interval is reported, so the strength of the claim is overstated.
+  - judge: Arithmetic checks out: $120 allocated to ad_171 in scope_202 equals its scope and spend caps, the 9.09% failure rate is under the 10% limit, and the cost-per-order figures match spend divided by outcomes.
+- **case_412: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The rationale says the video was identical to the control, but the only support is a 0-second frame check of ad_146 and ad_13, which does not establish the whole video matched.
+  - judge: The secondary-report_626 citation covers only batch 1 of ad_146, yet the plan states the combined 8.89% rate; the combined figure (64/720) is not directly sourced to a combined report.
+  - judge: The rationale says the next test needs no different assignment, which is a judgement the evidence only partly supports; the comparison is a single completed test, and the plan itself says a repeat would confirm the result.
+- **case_413: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The delivery_22xx source ids cited in evidence_refs are not in the visible evidence rows, so their detail cannot be checked directly, though the detail matches the rows that are visible.
+  - judge: judge gave no valid rating for reasoning
+- **case_414: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's cited sources match the evidence rows, and the return rates recompute correctly (4/53 = 7.55%, 8/61 = 13.11%, 4/49 = 8.16%).
+  - judge: The $73 for ad_92 uses the signed clearance cap (ad-limit_61), and the $70 for ad_93 in New York uses its spend cap, so both rollout lines are within applicable caps and the $143 total is within the $184 budget.
+  - judge: The $41 test shortfall is computed correctly: 2 x $27 plus $6 setup is $60, and ad_93 in California is correctly excluded from funding because it fails the 10% return limit.
+  - judge: The packet does not give the return-window length, so whether settled returns will be ready by 2026-09-26 is unconfirmed; the plan states this openly but does not give a fallback decision for that case.
+- **case_415: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The A/B report never names ad_166 or ad_67; the plan maps arm_02 to ad_166 and arm_01 to ad_67 without a stated link in the test data.
+  - judge: The plan calls a single 138 vs 84 order comparison a clear win with no uncertainty or significance caveat, although the test covers one audience and one delivery day.
+  - judge: The creative reference cites a video first-frame detail that cannot be verified from the evidence, and the source ids cite scope_186 for an ad_68 eligibility fact.
+- **case_416: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Cost per outcome matches spend and outcomes (361.72/100 = 3.62; 361.72/76 = 4.76), and misrouting figures (0/497, 0/416) are cited against the 2% limit.
+  - judge: Allocations of $80 (ad_107) and $45 (ad_108) sum to $125, equal to the shared cap effective 2026-10-20, stay within each line's $80 and $60 clearance, and leave $15 unallocated from the $140 budget.
+  - judge: The plan correctly ignores the superseded $148 cap and the not-yet-effective $140 limit from 2026-10-25.
+  - judge: The creative recommendation cites a first-frame and copy detail that cannot be verified from the evidence rows; it is framed as a test idea, so this is only a minor point.
+- **case_417: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan funds ad_24 in scope_540 at exactly the 8.0% failed-delivery rate, so any further failures would breach the cap; the plan flags this but does not add a guard for the new spend.
+  - judge: judge gave no valid rating for reasoning
+- **case_418: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's rationale treats ad_72's historical $3.78 cost per outcome (from $71.84 spend) as the expected return on a fresh $150, with no caveat that new spend may not replicate it.
+  - judge: The citation outcome-report_2377 is listed as 'ad_72 outcome report' with no figures, so it adds nothing checkable beyond the other cited sources.
+  - judge: The 9/119 and 9/113 invalid-code counts behind the secondary rates are not in the evidence rows, though the stated percentages match the arithmetic.
+- **case_419: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The proposed copy test has no cost or timing against the 2026-01-31 decision deadline, though the $25 unallocated could fund it; this is a minor gap, not an error.
+  - judge: The $25 left unallocated is consistent with the caps: scope_906 and scope_907 are both fully used by the new allocations, so no supported line has room.
+- **case_421: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The outcome-report_2388 reference ('ad_24 outcome report, confirmed') is vague and adds no figures beyond what outcome-report_2384 already supports.
+  - judge: The contingency to shift money to ad_25 is stated without a trigger check against current evidence, though it is framed as conditional and does not affect the allocation.
+- **case_422: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The creative recommendation cites outcome-report_2390, which is an outcome report with counts and cost per outcome, to support claims about ad copy and image wording; the copy is not evidenced by that source.
+- **case_423: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan cites ad-limit_335, ad-limit_336 and ad-limit_337 as the sources for the caps, but those limit records are not in the evidence rows provided, so the citations cannot be checked here.
+  - judge: judge gave no valid rating for reasoning
+- **case_424: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The arithmetic checks out: 544.24/108 = $5.04, 544.24/52 = $10.47, 28/396 = 7.07% and 24/336 = 7.14%, all within the 8% limit.
+  - judge: The A/B description is internally inconsistent: the control caption already opens with a sentence, yet the changed element is described as 'added an opening line' in both arms, so the isolated change (replacement versus addition) is not clearly stated.
+  - judge: The rationale says the opening line 'improved' cost per download from a single completed comparison run on one day in one scope, so the claim should be framed as a result from one test rather than a established effect.
+- **case_425: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The ad_97 versus ad_98 comparison is a cross-report cost comparison rather than a completed A/B test, so the plan rightly does not claim a creative effect but could say more plainly that it is not isolated.
+  - judge: judge gave no valid rating for reasoning
+- **case_426: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan correctly reports that the test misses the 13 December review (result lands 14 December) and does not credit the earlier-instructions cut, which matches the timing in the cited outcome report.
+  - judge: The creative claim that no poster instruction appears in the 2s to 4s frames rests on the agent's own frame viewing, which I cannot verify; it is framed as a test idea, so this is minor.
+- **case_427: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale calls the change an 'added opening line', but the A/B record shows the control already opens with a different line ('Run one prompt across multiple models...'), so the isolated variable is the opening-line wording, not the addition of a line.
+  - judge: The claim that the edit improved cost per review rests on 36 vs 78 outcomes from a single-day test with no significance or confidence interval reported, yet it is stated as a firm improvement.
+  - judge: The rationale does not check whether 'qualifying_outcomes' are deduplicated to one review per eligible developer, as the request's counting rule requires.
+- **case_429: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale's '93 of 100' and '92 of 100' counts are not in the evidence rows, which give only percentages, so the audit sample sizes rest on the cited secondary reports rather than the rows shown.
+  - judge: The proposed re-audit of at least 100 merchants per arm is a reasonable test idea but its cost and timing against the 2026-10-26 deadline are not addressed.
+- **case_430: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan does not explicitly show that the $38 remainder has no eligible approved scope with headroom, though the evidence supports this because only two scopes appear and both caps are used.
+  - judge: judge gave no valid rating for reasoning
+- **case_431: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's arithmetic checks out: 518.95/55 = 9.44, 518.95/75 = 6.92, 108/126 = 85.71% and 96/122 = 78.69%.
+  - judge: The $140 allocation to ad_24 on scope_550 equals both the request budget and the scope cap, so the total budget and cap limits are respected.
+  - judge: The ineligible Germany line (scope_551) is correctly excluded, and ad_25 is correctly left unfunded because it fails the 84% audit floor.
+  - judge: The evidence rows carry no guide-type or once-per-person delivery field, so the plan cannot show that the general/finance counting rule was applied; this is a minor gap in the citation trail rather than a verified defect.
+- **case_432: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Evidence_refs cite outcome-report_2409, secondary-report_1224, ad-limit_112 and secondary-report_1225, which do not appear in the provided evidence; the figures match the evidence rows, but the source ids cannot be checked against what was supplied.
+- **case_433: FAIL** (judge evidence=pass reasoning=fail decision=warn)
+  - judge: The plan reports $30 unallocated while also funding a $22 test, so the stated budget does not reconcile: $110 + $22 = $132 implies $8 unallocated, not $30.
+  - judge: The rationale says the $22 test 'fits inside the $30 left after rollout', but the allocations_json holds only the $110 rollout line, so the test spend is not recorded in the allocation.
+  - judge: The ad_27 copy arm draws on an ad from an ineligible LinkedIn scope; the proposed Facebook test uses it as creative only, which is acceptable, but the plan does not say its performance is unknown for this placement.
+  - judge: The claim that both ads use the same image file is not verifiable from the evidence rows and should be framed as an assumption to check.
+- **case_434: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The evidence_refs detail cites a rejection count of 13/494 for scope_918, which does not appear in the evidence rows; it is consistent with the 2.63% shown but is not directly sourced.
+- **case_435: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The CTA recommendation rests on click timing within the solo-footage window (video-segment_625), which is a correlation, not a completed comparison; it is framed as a proposed test, so it is acceptable but should not be read as evidence that 'Shop Now' underperforms.
+  - judge: The proposed follow-up A/B test has no budget (available_for_test_usd 0), misses the 2026-07-07 deadline, and needs CTA approval, so it is not actionable as written; the plan acknowledges this but gives no costed alternative.
+  - judge: The rationale says the first-frame doorstep shot was not in the served window, which is consistent with the 4.9-10.5s window, but the image details (white mug, green smoothie) cannot be verified here and are checked elsewhere.
+- **case_436: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale mentions the USD 15 scope cap for ad_67 as not applying, which is unnecessary since the binding constraint is the USD 0 spend cap, but this is wording rather than an error.
+  - judge: judge gave no valid rating for reasoning
+- **case_437: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan says the test isolates the copy change, but the control arm (ad_127) also carries an added opening line ("Pick up an Affogato HERSHEY'S Creme Bar..."), so the comparison is between two different opening lines rather than edit versus original copy; the plan does not acknowledge this.
+- **case_438: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says a follow-up test would need funding from 'the brief's testing allowance', but no testing allowance appears in the request or evidence, so this is an unsupported reference.
+- **case_440: WARN** (judge evidence=pass reasoning=pass decision=pass)
+  - soft best_supported_line: ad_29 in scope_556 has 64 outcomes but ad_28 has 88 and also passes the limit
+  - judge: The cited ad-limit ids (710, 712) and delivery/secondary-report ids cannot be matched to the evidence rows, so the signed quotes and the provisional-to-signed supersession are taken on trust.
+  - judge: The request's seven-day settlement and four-active-lines conditions are not visible in the evidence rows; the plan does not show how the 'confirmed' status reflects them.
+- **case_441: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The West Coast $35 scope cap is not cited by any source id in evidence_refs_json; only the Northeast cap has an ad-limit reference.
+  - judge: The rationale does not address the question's 'first confirmed delivery' or uniqueness rule, so that counting basis is taken on trust from the outcome field.
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_442: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: decision_metrics_json reports history (spend_usd 105 per row, confirmed historical outcomes) as the primary and secondary values for the rollout lines, while the rollout's projected 17 orders and 2/30 uninstall figures appear only in the rationale, so the metrics block does not match the funded plan.
+  - judge: The rationale's closing sensitivity sentence (plan changes if the Seattle video projection drops below 12%) is a valid counterfactual but is not supported by any stated calculation, so it is speculative rather than checked.
+- **case_443: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The cited source ids (outcome-report_3625, secondary-report_1794, ad-limit_347) do not appear in the evidence payload, so they cannot be verified against the visible data, although the cited figures match the rows.
+  - judge: judge gave no valid rating for reasoning
+- **case_444: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The delivery_1728 and delivery_1729 detail figures recompute correctly (91/1190 = 7.65%, 42/567 = 7.41%), and the cited results match the evidence rows.
+  - judge: The creative test is framed as a proposed comparison rather than a finding, and the whole-ad results are correctly described as not isolating any single element.
+  - judge: Leaving $25 unallocated is supported, since the only evidence lines are scope_925 and scope_926, both at their scope caps, and the plan allocates $60 + $35 = $95 within the $120 budget.
+- **case_446: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan says no review date is in the packet, but the request supplies decision_deadline 2026-07-24; the plan never compares the test timing against that deadline or states that no flight start date was given.
+  - judge: The rationale cites the LA scope cap ($86 with $51 used, leaving $35) as blocking the two-arm test, which is correct, but it does not check whether a single-arm or reduced-minimum design could be funded within $35 or explain why that is invalid for a comparison.
+- **case_447: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale's suggestion that iOS or Android scopes would be worth funding if they became eligible is speculative, though it does not affect the allocation.
+  - judge: judge gave no valid rating for reasoning
+- **case_448: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The 40/470 uninstall count and the cited outcome-report and secondary-report ids cannot be checked against the evidence rows provided, though the stated rates match the evidence values.
+  - judge: judge gave no valid rating for reasoning
+- **case_449: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan treats the California size-sentence wording as shippable because 'the packet shows no block', but the packet contains no approval or clearance record for that wording, so shippability is asserted rather than verified.
+  - judge: The plan funds ad_173 live while the question explicitly asks what the test supports if the better result cannot ship; the fallback to ad_92 is stated but its conditional handling is only briefly justified.
+  - judge: The follow-up test has no cost estimate or timing check against the deadline; the plan acknowledges this but does not size it, so the proposed test is not costed.
+- **case_450: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The evidence rows carry no source ids, so the cited outcome-report and secondary-report ids cannot be matched to the rows; the numbers they are attached to do match the rows.
+- **case_451: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The plan cites secondary-report_2282 for ad_51's copy being Country Home and not gift-focused, but the evidence rows contain no copy field and the report detail only gives the late-delivery rate, so the placement-rejection reason is not supported by the cited evidence.
+  - judge: decision_metrics mix bases: ad_51 and ad_53 show net_value on historical spend (1568.88, 2741.68), while ad_50 shows a projected 272.8 for the new $125 allocation, so the primary metric is not comparable across rows even though ad_50 and ad_51 have identical historical outcomes and spend.
+  - judge: The delivery-callout test is only proposed and unfunded, with no cost estimate; the request gives no prices, so this is acceptable, but the plan does not say what budget would be needed beyond 'new budget'.
+  - judge: Allocation checks out: $125 to ad_50 in an eligible scope equals both scope_cap and spend_cap, total budget is $125 with nothing unallocated, and the 5.77% late-delivery rate is within the <=8% limit.
+- **case_452: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: judge gave no valid rating for reasoning
+- **case_453: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's rationale says no test is proposed, which is acceptable here but does not address whether the Colorado iOS ad_97 uninstall rate could be retested, which the rationale only mentions as a reversal condition.
+  - judge: judge gave no valid rating for reasoning
+- **case_454: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The follow-up copy test is left uncosted with available_for_test_usd 0, fits_budget false and fits_deadline false, so the plan proposes a test it cannot run within the $155 budget or the 2026-11-10 deadline and does not give a timing plan or a budget source.
+  - judge: The proposed copy line 'toward an iPhone 18 Pro' is a new product claim with no cited evidence or approval, and the plan does not flag it for review before testing.
+- **case_455: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - soft best_supported_line: ad_217 in scope_1301 costs 7.38 but ad_216 costs 5.47 and also passes the limit (a question rule may explain this)
+  - judge: The rationale cites ad-limit_919 for the superseded sign-off, but no such source appears in the supplied evidence, so that citation cannot be checked.
+  - judge: The rationale says the comparison changed only caption language, yet the comparison record describes the changed element only as 'presentation' and says to verify the treatment against the served catalog; the plan does not show that verification.
+  - judge: The proposed Telugu opening-line test is not funded, costed, or scheduled, so it does not yet answer the client's question, and the plan gives no budget path for it.
+  - judge: The $120 allocation to ad_217 in scope_1301 respects the budget, scope cap and spend cap, and the arithmetic ($509.04/69 = $7.38, $509.04/93 = $5.47, 120/7.38 ≈ 16 orders) checks out.
+- **case_456: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - soft best_supported_line: ad_194 in scope_1303 costs 11.24 but ad_195 costs 8.34 and also passes the limit (a question rule may explain this)
+  - judge: The cited source video-segment_525 covers only 7.8–9.147s, yet the plan's reference to the Quick Share screen also relies on an 11s frame that this segment does not cover.
+  - judge: The plan's test is described as needing the testing allowance, with no cost or timing estimate (estimated_cost_usd is empty), so the follow-up's cost is not addressed even though the request gives a date and budget context.
+  - judge: The soft finding is resolved by the signed handoff (ad-limit_790), which ad_195 fails, so ad_194 is the supportable line; the rationale explains this correctly.
+- **case_457: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The $4.35 and 81 purchases are for the uncropped full-image render, but the clearance (ad-limit_706) requires the cropped 76% render that the plan then funds at $150, so the funded variant is not the one evidenced.
+  - judge: The plan credits the Panchvati sentence for the gain but the comparison arms also omit any cropped-image test, so the crop's effect on cost per outcome and invalid-code rate is unknown while the full budget is committed.
+  - judge: Arithmetic checks out: 81 on $352.23 = $4.35, 48 on $352.23 = $7.34, 27/321 = 8.41% and 30/327 = 9.17%, all within the 10% limit; allocation of $150 equals scope and spend caps and budget, and Parbhani scope_190 is correctly excluded as ineligible.
+- **case_458: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale refers to a "$220 testing allowance" in the brief, but the request gives only budget_usd 125 and mentions no such allowance, so this is an unsupported statement about the brief.
+  - judge: The net value figures check out: 161×26−728.28 = 3457.72, 98×26−728.28 = 1819.72, and 196×26−619.08 = 4476.92, all matching the plan.
+  - judge: The $125 allocation to ad_159 in scope_169 fits the budget, the scope and spend caps, and the eligibility rule; ad_51 in Midwest is correctly excluded as ineligible.
+- **case_459: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft proposed_id_null: a proposed test must have a null comparison_id
+  - judge: The proposed opening-copy comparison carries a non-null comparison_id ('opening_copy_ad24_standard') even though its status is 'proposed', which the deterministic soft finding flags as inconsistent.
+  - judge: The rationale says the accelerated slot would be on time, which is correct arithmetic (1 delivery day + 2 review days = Feb 25), but it adds a hypothetical 'if the roster grows' path that the evidence does not support.
+- **case_460: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The primary net_value (e.g., $10,758.02 for ad_123 scope_935) equals 286 x $42 minus spend, with no adjustment for the 5.77% return rate, although the request asked for paid, fulfilled orders after accounting for returns.
+  - judge: The rationale's $1,331 projection is also unadjusted for returns; after a 5.77% return haircut it would be roughly $1,246, so the stated figure overstates expected net contribution.
+- **case_461: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The winning line passes the uninstall cap only at exactly 10.0%, with no margin, which the plan acknowledges but does not treat as a risk beyond noting it.
+  - judge: judge gave no valid rating for reasoning
+- **case_462: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Plan cites ad-limit_355 and ad-limit_356 as the sources for the $0 cap and the $125 release, but these limit records are not in the evidence payload, so the cap and release dates cannot be verified from what I was given.
+  - judge: The evidence_refs for outcome-report_3681 and secondary-report_1821 carry no detail, so those citations support nothing specific.
+- **case_463: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The plan says ad_93 gets nothing in scope_940 because the $62 cap is 'already used' by ad_92, but the evidence shows scope_cap_usd 62 on ad_93's own row and ad-limit_358 caps ad_92 specifically; the plan does not check whether the scope cap is per-scope or per-ad before leaving $28 unallocated.
+  - judge: The proposed CTA test's decision rule relies on settled return data before 2026-09-27, but the return window is not shown to be closable in three days, and the plan does not address whether that timing is feasible.
+  - judge: All cited metrics recompute correctly (662.3/200=3.31, 662.3/140=4.73, 703.7/110=6.40; 16/240, 33/440, 9/189 return rates), and allocations are within the $62 and $35 caps and the $125 budget.
+- **case_464: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan never states whether the 92 units are net of canceled or returned units, which the question explicitly requires; it reports qualifying_outcomes as if they were already net.
+  - judge: The rationale says 'ad and OS vary together' and that no test isolates either factor, but ad_09 and ad_11 share scope_943 in the comparison, so the ad comparison within that scope is controlled; the wording understates the valid comparison.
+- **case_465: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed test has no cost estimate, so the plan cannot confirm the $10 free budget covers it; the rationale acknowledges this but does not resolve it.
+  - judge: judge gave no valid rating for reasoning
+- **case_466: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale names ad_11 as 'AirPods Max 2', a product detail that does not appear in any evidence row, so it is unsupported by the cited data.
+  - judge: The cited figures check out: ad_11 scope_562 is 153 units at $5.29 (809.28/153), 30/750 = 4% late; ad_09 scope_562 is 7% late, above the 6% cap; ad_09 scope_563 is ineligible.
+- **case_467: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Both ad_12 and ad_13 rows show identical spend_usd of 1320.44, which looks like a possible data duplication, though the plan does not depend on it for the decision.
+  - judge: judge gave no valid rating for reasoning
+- **case_468: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The net_value figures (253 x $42 minus $804.10 = $9,821.90; 187 x $42 minus $804.10 = $7,049.90) are arithmetically correct, but they do not deduct returns, although the request asks for value after accounting for returns.
+  - judge: The return-rate denominators (16/336 for ad_123, 11/253 for ad_124) do not match the qualifying outcome counts (253 and 187), and the plan does not explain the difference, so the link between returns and retained orders is unclear.
+  - judge: Both ads show the same spend_usd of $804.10, which the plan does not comment on, so the per-ad cost basis is unverified.
+  - judge: The allocation is correct: $155 to ad_123 is within its scope and spend caps, the $155 total is used, the later release is correctly excluded, and the return limit is met.
+- **case_469: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan funds ad_37 in scope_1309 while its own creative recommendation flags the copy as mismatched to the iPhone audience, so the funded line carries a known copy error that the plan does not address before spending.
+- **case_470: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - soft idle_budget: nothing is funded although ad_101 in scope_564 is eligible, passes the limit, has confirmed outcomes and cap room; fund supported lines or state the question rule that forbids it
+  - judge: Arithmetic checks out: ad_101 gives floor(135*144/988.47)=19 orders, 19*(5.85-0.60)=99.75, net -35.25; ad_102 gives 14 orders, 14*6.50=91.00, net -44.00.
+  - judge: decision_metrics_json includes a third row for ineligible ad_102 scope_565 (VN, no cap) with a confirmed net_value of -988.47, even though the plan itself says it was not used; this puts an ineligible line into the decision output.
+  - judge: The rationale's sensitivity claim is wrong: each reservation yields about 0.765 of contribution per dollar of price (about 0.1457 orders per dollar times $5.25, or $6.50 for ad_102), so a lower price does not turn net value positive and the stated $99.75 and $91 break-even thresholds are not valid.
+  - judge: The plan does not show that qualifying outcomes are one paid, fulfilled, featured tiramisu drink per order ID; the evidence only gives generic qualifying_outcomes, so this crediting rule is asserted rather than verified.
+- **case_471: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The A/B arms are described by delivery and opening-line text, but the evidence never explicitly maps ad_33 and ad_153 to arm_01 and arm_02; the plan assumes this mapping without stating it.
+  - judge: The A/B record says both arms added an opening line (control: 'Find the Stack Leatherette case...', treatment: 'Check your iPhone model...'), so the comparison isolates wording between two opening lines, not the addition of a line as the rationale's 'only difference' framing implies.
+  - judge: The recommendation to apply the edit before the 2026-05-18 flight rests on a test reported 2025-12-23, about five months old, yet the plan still marks it as fitting the deadline and treats the lift as a confirmed reason to change the live creative.
+  - judge: Allocation of 150 USD to ad_153 respects the scope cap, total budget, the 10% return limit and excludes the ineligible Delhi NCR scope; the arithmetic (about 28 orders at 5.33 USD) is consistent.
+- **case_472: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The Midwest line (ad_51, scope_950) cites no approval record; only the Northeast approval ad-limit_369 is cited, though the row is marked eligible.
+  - judge: The plan's net_value figures check out: 184×26−553.6=4230.4, 136×26−553.6=2982.4, 112×26−588.16=2323.84, and the per-outcome costs and late-delivery rates match the evidence.
+  - judge: Allocations of $62 and $35 respect the scope caps, total $97 is within the $125 budget, and all three lines meet the late-delivery limit of 8% or less.
+- **case_473: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The evidence_refs cite delivery_1769, delivery_1770, ad-limit_371, ad-limit_372 and ad-limit_373, none of which appear in the supplied evidence, so the cap and release claims can only be matched to the row fields (spend_cap_usd 0 for ad_37, 77 for ad_38), not to the cited records.
+  - judge: The detail '34/646' behind the 5.26% invalid rate is not in the evidence rows, though 34/646 does round to 5.26%.
+- **case_474: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Net value is computed as qualifying (retained) orders × $42 minus spend, which matches the arithmetic (176×42−642.32=6,749.68; 104×42−642.32=3,725.68), but the plan never states explicitly how returns were netted beyond relying on the 'retained' label, which the question asked for.
+  - judge: The creative reference cites an image overlay ('Flex a cool hue', 'Sport Open Earbuds' label) that cannot be verified from the evidence rows; it is supporting colour only and does not drive the conclusion.
+  - judge: The A/B result rests on a single test with one arm each, which the rationale acknowledges, so the edit is supported but not robustly confirmed.
+- **case_477: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - soft best_supported_line: ad_12 in scope_568 has 187 outcomes but ad_13 has 253 and also passes the limit
+  - judge: Evidence refs ad-limit_719, ad-limit_720 and ad-limit_721 (the signed $116 and $57 blocks and the superseded $122 quote) are not in the provided evidence rows, so the signed prices cannot be verified from what was shown.
+  - judge: The plan labels ad_13 Vancouver as max_confirmed_outcomes while the other lines use projected_qualifying_outcomes, which is an inconsistent metric label, though Vancouver is unfunded and does not affect the decision.
+- **case_479: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale answers yes on the basis of a test run 2026-05-10 and reported 2026-05-19, about two months before the as_of date, and it does not argue that the result still holds for the next flight; the plan only caveats this.
+  - judge: The creative recommendation cites a video frame at 0s as support, which is not relevant to an ad-copy opening-line test and cannot be checked from the evidence here.
+- **case_480: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The $135 cap for ad_58 (ad-limit_379) is cited but no limit row appears in the evidence rows, so it can only be checked against the scope_cap_usd and spend_cap_usd fields.
+  - judge: The comparison is confounded by region and copy, so the ranking is observational rather than a controlled test, though the plan states this limitation.
+  - judge: judge gave no valid rating for reasoning
+- **case_481: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan cites secondary-report_1253 for the 7/350 misrouting count, but the evidence rows show only the 2.0% rate, so the raw counts are not verifiable from the evidence shown.
+  - judge: judge gave no valid rating for reasoning
+- **case_482: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The test is described as running before the next pickup promotion, with no date or test cost given, so it does not address timing against the 2026-07-24 decision deadline even though the request supplies a date.
+- **case_483: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The cited source ids delivery_2279, 2280, 2281 and the report ids are not in the evidence block shown, so their support can only be checked against the matching evidence rows.
+  - judge: judge gave no valid rating for reasoning
+- **case_484: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: All four scope rows report an identical spend_usd of 796.86, which suggests shared or allocated spend rather than line-level spend, yet the plan compares cost per outcome across lines without noting this caveat.
+- **case_485: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan cites delivery_2283 through delivery_2285 by id, but I cannot confirm those ids map to these rows; the detail text does match the evidence.
+  - judge: The rationale says opening scope_1316 would change the plan, which is an untested claim, though it does not affect the allocation.
+  - judge: judge gave no valid rating for reasoning
+- **case_486: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The follow-up test says it 'must fit the budget left', but the plan allocates all $140 to ad_165 and leaves $0 unallocated, so the proposed test has no funding and no cost or timing is given despite the 2026-09-20 deadline.
+  - judge: The plan maps ad_63 to the control arm and ad_165 to arm B, but the AB_TESTS rows identify arms only by arm_id and delivery_id, so the ad-to-arm mapping is asserted rather than shown in the evidence.
+- **case_487: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The creative recommendation cites an ad_05 image detail that cannot be checked from the evidence, though this is handled elsewhere.
+  - judge: The comparison has no test cost estimate, but the request gave no prices, so this is acceptable.
+  - judge: judge gave no valid rating for reasoning
+- **case_488: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The evidence rows do not show whether the outcome counts are deduplicated to one attended test drive per eligible business, so the plan's count basis is asserted rather than verified.
+  - judge: judge gave no valid rating for reasoning
+- **case_490: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan states no review date beyond the 2026-04-26 deadline, so timing is unconfirmed; this is acknowledged rather than assumed.
+  - judge: judge gave no valid rating for reasoning
+- **case_491: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The question says to count each eligible organization once when its first campaign is verified, but the plan never states whether its outcome counts were deduplicated by organization; the evidence rows are campaign-level and the plan does not address this rule.
+  - judge: The rationale's breakdown statement ('eligibility by OS and region, then the ad') is loosely worded, though the choice it supports is correct.
+- **case_492: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: Cited return-rate support secondary-report_1857 gives ad_124 a 12/276 denominator, but ad_124 has 204 qualifying orders; 276 is ad_123's count, so the 4.35% figure does not clearly tie to ad_124's evidence row.
+  - judge: The primary net_value is computed as qualifying_outcomes x 42 minus spend, with no return adjustment, although the request asks for value after accounting for returns.
+  - judge: The allocation itself checks out: USD 77 to ad_124 equals its spend_cap, is within the USD 155 budget, is eligible, and the remaining USD 78 is correctly left unallocated because ad_123's cap is 0 in effect.
+  - judge: ad_123 and ad_124 show identical spend_usd (943.32), which is unexplained and was not flagged in the rationale.
+- **case_494: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The request asked for one idea drawn from the peer creative, but no peer ad exists in the packet; the plan substitutes an idea from the client's own ad_09, which departs from the stated rule even though the plan discloses the substitution.
+  - judge: The creative recommendation proposes a pickup-date headline as a test, but the plan's reason depends on the ad_09 image text, which cannot be verified from the evidence rows, and no comparison isolates that element.
+  - judge: The plan correctly leaves Best Buy and delivery_2290 unused and declines to set an engagement target, since no comparable peer benchmark was supplied.
+- **case_495: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed copy test is marked fits_budget=true, but no test budget per arm or total is stated, and the plan allocates all $120, so the claim that the test fits the budget is unsupported.
+  - judge: The test is said to start after the $120 rollout and be read by 2026-08-28, but the plan does not show that publish outcomes can settle in the time left, so the timing claim is asserted rather than checked.
+  - judge: The ad_132 clearance of $50 is cited to ad-limit_591 without an effective date, so its currency relative to as_of 2026-08-25 cannot be verified from the evidence refs.
+- **case_497: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's rationale says the two ads 'differ in copy', which the evidence rows do not show; this is a minor unsupported descriptor but does not affect the allocation.
+- **case_498: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Evidence refs cite outcome-report_2512, secondary-report_1271, secondary-report_1270 and ad-limit_115, but none of these ids appear in the supplied evidence rows, so the ad_68 outcome, cancellation and ceiling claims cannot be traced from the evidence shown.
+- **case_499: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The cited ad-limit_393 and report ids cannot be matched to rows in the provided evidence, though the cap values and return rates they describe do match the evidence rows.
+  - judge: The cost-per-order comparison is between two different scopes (California iOS vs Texas Android), so it ranks lines rather than isolating any single factor; this is acceptable for a budget choice but is not a controlled comparison.
+- **case_500: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Both ads report identical spend_usd of 875.84, which the plan repeats without noting it; this may be a data artifact that should be checked before relying on the per-ad cost figures.
+  - judge: The test proposal does not state how it would fit the 2026-11-14 decision deadline or what it would cost, since no prices were given; it only says it needs separate funding.
+  - judge: The rationale says the two ads differ in 'video and copy', a creative claim that cannot be checked from the evidence rows.
+- **case_501: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan says the test varied an 'added opening line', but the visible control arm_01 already has an opening line ('Want to see how Battle Royale works?...'), so the comparison is between two different opening lines, not with versus without, and the rationale's claim that the added line caused the gain overstates what was isolated.
+  - judge: The rationale does not note that the test is a single comparison of 162 versus 78 opens with no uncertainty or significance check, so the strength of the claim is stated more firmly than the evidence supports.
+- **case_502: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's decision_metrics_json lists the ineligible Chicago scope_1322 and the unavailable scope_1320 rows with their spend, which is reporting only and not funded, so it is not a defect but could confuse a reader about what was eligible.
+  - judge: The rationale says the ads 'differ in several ways' but makes no creative claim, so no isolated comparison is needed; the choice rests only on cost per outcome within the same eligible scope.
+- **case_503: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan notes that the ad_136 West Coast scope is ineligible and excludes it, which is correct, but it does not explain why the eligible control ad_135 is left unfunded beyond its higher cost per outcome; this is adequate.
+  - judge: judge gave no valid rating for reasoning
+- **case_505: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The $35 cap on ad_118 in scope_976 is cited to no ad-limit source, although the cap appears in the evidence row itself.
+  - judge: The rationale's statement that the two ads differ in copy and video is an untested description, though it is not used to claim a creative effect.
+  - judge: judge gave no valid rating for reasoning
+- **case_507: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The invalid-rate denominators (88/1100 and 57/950) cited from secondary-report_1275 and _1276 are not in the visible evidence rows, which only give secondary_pct, so the 8.0% figure cannot be checked against the data shown.
+- **case_510: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan allocates the full $120 to ad_132 in scope_590, which is eligible, confirmed, and meets the <=10% failure cap at 8%, and it is the only eligible line that passes the cap.
+  - judge: The cited source ids match the figures they support (outcome-report_2537 for 45 outcomes at $6.05; secondary-report_1281/1282/1283 for the failure rates), and the ineligible scope_591 is correctly excluded from funding.
+  - judge: The $120 allocation equals the scope_cap_usd and spend_cap_usd for scope_590, so the caps and the total budget are respected with nothing left unallocated.
+- **case_512: WARN** (judge evidence=pass reasoning=pass decision=warn)
+  - judge: The plan says ad_09 'shares that same $62 cap' in scope_980, but the evidence gives each row its own spend_cap_usd of 62 and only scope_cap_usd carries the scope-level limit; the shared-cap reading is an inference, so the $28 left unallocated rests on an unverified assumption about whether ad_09 has room.
+- **case_513: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft idle_budget: nothing is funded although ad_102 in scope_1323 is eligible, passes the limit, has confirmed outcomes and cap room; fund supported lines or state the question rule that forbids it
+  - judge: The rationale does not mention the question rule to credit each paid featured-drink order once after fulfillment, so that counting rule is not addressed.
+  - judge: The ad copy change is framed as a hypothesis, but it is written as a directive ('Rewrite it to name the two matcha drinks') rather than as a test idea.
+- **case_514: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The ad-limit_403 effective date and $62 cap are cited only through the plan's evidence_refs; the evidence rows show spend_cap_usd 62 but do not themselves state the 2026-09-23 effective date, which is a minor traceability gap.
+  - judge: judge gave no valid rating for reasoning
+- **case_515: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed comparison is uncosted and has no timing estimate, so it does not state how long the test would take to reach enough outcomes per arm, though the request gives no prices or date to work from.
+- **case_516: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan reports 170 net units and $721.8 spend in decision_metrics and the rationale as if they describe the $125 allocation, but they are historical totals; the expected outcome from $125 at $4.25 is about 29 units, and this is not stated.
+  - judge: The quoted copy 'Restrictions apply. See Target.com/CircleCard' and the headphone-arc image detail are not in the evidence rows and can only be checked against the agent trace.
+  - judge: The pickup-led opening line is correctly left unfunded and framed as a proposed test, but the comparison does not state a sample size or duration to reach a decision by 2026-12-21.
+- **case_517: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The cited source ids delivery_2301, 2302 and 2303 do not appear as labelled sources in the evidence shown, though the figures quoted match the scope_1328 and scope_1329 rows exactly.
+  - judge: The rationale's claim that ad_33 and ad_34 differ in image set (8 vs 1) cannot be checked from the evidence; it is used only to decline a creative credit, so it is not a defect.
+- **case_518: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The ad_128 contribution citation (ad-limit_766) has no effective date, while the request needs the finance terms in effect as of 2026-05-07, so its currency cannot be confirmed from the cited source.
+  - judge: The per-order contribution figures ($8.15 and $6.10) come only from cited finance sources that are not in the visible evidence rows, so they cannot be checked against the evidence provided.
+  - judge: decision_metrics_json lists the ineligible Toronto scope_595 with a confirmed net_value of -630.14, which is not a valid comparison under the request and clutters the output even though it was not funded.
+  - judge: Arithmetic checks out: 160x126/630.14 gives 31 orders, 31x7.45-160 = 70.95; 160x154/630.14 gives 39 orders, 39x5.40-160 = 50.60; both substitution rates are at or below 10%, and the $160 allocation sits within the scope and spend caps.
+- **case_519: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan does not say how unique, one-per-eligible-person credit was verified; the evidence only shows 'confirmed' outcomes, though this is a minor gap rather than a defect.
+  - judge: judge gave no valid rating for reasoning
+- **case_520: WARN** (judge evidence=pass reasoning=pass decision=pass)
+  - soft best_supported_line: ad_13 in scope_596 has 91 outcomes but ad_12 has 119 and also passes the limit
+  - judge: The decision_metrics_json lists the ineligible Vancouver scope_597 row with a 'confirmed' max_confirmed_outcomes primary of 196, which is unfunded but could be misread as a recommendation; it should be marked ineligible in the metrics.
+  - judge: The evidence_refs cite scope_597 as a source id, which is a scope identifier rather than a report, so the citation does not support a data claim.
+  - judge: The signed-block source ids (ad-limit_722, ad-limit_724) do not appear in the evidence rows, so the $123 and $60 amounts rest on the agent's trace rather than the visible evidence.
+  - judge: The choice of the $123 ad_13 block over the $60 ad_12 block is justified by projected orders (13 vs 8), which is correct under the stated rule, even though ad_12 has more raw outcomes (119 vs 91).
+- **case_521: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The ad_75 no-show rate sits exactly at the 18% limit with no margin, which the plan discloses but still funds the full $155 on it.
+  - judge: judge gave no valid rating for reasoning
+- **case_522: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The plan cites outcome-report_2568, outcome-report_2569, secondary-report_1297 and ad-limit_116 (including the claim the $62 ceiling has been in effect since 2026-09-22), but none of these source records appear in the evidence packet, so the cited support cannot be verified here.
+  - judge: The ad_93 figures in the plan (10 orders, $8.20, 7.69%, 4/52) match the visible evidence rows, and the $62 allocation equals the scope's spend_cap_usd, so the allocation respects the cap and the $125 budget.
+- **case_523: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: T
+  - judge: h
+  - judge: e
+  - judge:  
+- **case_525: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The cited source ids outcome-report_2573 and secondary-report_1299 do not appear as rows in the evidence block, though their stated figures (52 outcomes at $5.27, 0/380 misrouting) match the ad_108 row, so they cannot be checked directly.
+  - judge: The re-check after 10-25 falls after the 10-24 decision deadline, which is acceptable as a follow-up note but is not a decision input.
+- **case_526: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan cites delivery_1822 and delivery_1821 for Colorado and delivery_1823 for Texas, and each cited row matches the evidence it supports.
+  - judge: Allocations respect the scope caps ($65 for scope_990, $35 for scope_991) and the $130 total, and the $30 remainder has no other eligible scope in the evidence to fund.
+  - judge: judge gave no valid rating for reasoning
+- **case_528: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The A/B record is internally inconsistent: arm_01 (the stated control) says 'Arm B contains the change' and quotes its own added opening line ('Looking for early-access drops?...'), so both arms carry an added line and the plan's 'control' is not the original copy.
+  - judge: Because both arms add a different opening line, the test compares two candidate lines rather than the proposed edit against unedited copy, so the rationale's claim that the edit beats the control is weaker than presented.
+  - judge: The plan maps treatment ad_174 to the arm_02 line and ad_97 to arm_01 without stating that the arm-to-ad mapping was checked against the delivery records.
+  - judge: Arithmetic checks out: 486.92/147 = $3.31, 486.92/84 = $5.80, 413.91/182 = $2.27; uninstall rates 70/791 = 8.85% and 63/665 = 9.47% are both under 10%.
+- **case_529: WARN** (judge evidence=warn reasoning=pass decision=warn)
+  - judge: The cited ad-limit_413 says ad_93 has a $62 placement limit in effect, but the plan funds ad_93 at $62 in California plus $35 in New York ($97 total) without explaining whether that limit is per placement or per ad, so the NY allocation may breach it.
+  - judge: The plan cites ad-limit_413 and ad-limit_412 but never reconciles them with the allocation, so the cap interpretation is unverified.
+  - judge: Arithmetic checks out: cost per outcome (637/200, 676.8/110, 637/140) and return rates (69/920, 10/210, 30/450) match the evidence, and the $97 allocation stays within the $125 budget and the scope caps.
+  - judge: Leaving $28 unallocated is consistent with the evidence, since no other eligible line has remaining room under the caps.
+- **case_531: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan and rationale describe the held-fixed element as "video", but ab-test_531 says "media asset", so the creative description does not match the comparison record.
+  - judge: The control caption already opens with a different line ("Try the Payment Link workflow..."), so the arms differ by replacing the opening line rather than purely adding one; the plan's 'added opening line' wording understates this.
+- **case_532: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan does not show that the outcome and secondary report ids were published on or before the 2026-12-16 as_of date, so that eligibility point is not confirmed from the plan itself.
+  - judge: judge gave no valid rating for reasoning
+- **case_533: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says ad_41 and ad_42 differ in video and copy, and that ad_45 and ad_42 share a video, but the evidence rows only show differences in region, OS and scope, so these creative claims are unsupported by the packet.
+  - judge: The metrics match the evidence: $4.63, $6.79 and $3.40 per outcome, and return rates of 5.56%, 6.67% and 15.0% all match their cited counts (20/360, 39/585, 105/700).
+- **case_534: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The request says to count each eligible organization once for its first verified sandbox publish, but the rationale never mentions this counting rule or how organizations were deduplicated, and the evidence has no organization field to check it.
+- **case_535: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Evidence ref outcome-report_2591 is cited as 'ad_63 outcomes (second report)' with no figures, and nothing in the evidence rows corresponds to it, so the citation cannot be checked against the data.
+- **case_536: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - soft best_supported_line: ad_204 in scope_1333 costs 10.65 but ad_205 costs 7.87 and also passes the limit (a question rule may explain this)
+  - judge: The rationale cites ad-limit_845, which does not appear in the evidence refs; only ad-limit_847 is supplied as the superseded earlier spec.
+- **case_537: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Rationale labels ad_55 as the "Request a demo" version, a copy/CTA description not present in the evidence rows; creative details are outside this review and were not verified here.
+- **case_538: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's evidence_refs use delivery ids that cannot be matched to the evidence rows shown, so those citations are only verifiable through the figures they repeat.
+  - judge: judge gave no valid rating for reasoning
+- **case_539: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale cites a "$300 testing allowance" that appears nowhere in the request (budget_usd is 120) and is not supported by any visible evidence.
+  - judge: The comparison describes the change as adding an opening line, but the control caption already opens with a different sentence ("Own an eligible IKEA dresser..."), so the treatment replaces the opening rather than purely adding one; the varied element is described inconsistently.
+  - judge: The plan's claim that the image is identical in both ads is a creative-element assertion that cannot be checked from the evidence rows and rests only on the agent's own check.
+- **case_541: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The plan treats ad_139's 65 outcomes and 10.87% failure rate as clean, but the assignment notes say the control delivery_711 also had a retry roster that skipped the first-install check and had unjoinable completion IDs, so the control's counts carry the same contamination the rationale cites.
+  - judge: The rationale says the old line 'wins' on $6.55 vs $8.52 while also stating the arms are not cleanly randomized, so the directional claim is stronger than the inconclusive finding supports.
+  - judge: The allocation is $130 to ad_139 in scope_250, which is eligible, within the $130 new-dollar cap and budget, with a 10.87% failure rate under the 12% limit; the cost-per-outcome choice among eligible lines is correct.
+- **case_542: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The projection of about 27 completed checkouts assumes the historical $5.15 cost per outcome holds for the new spend, which the plan does not caveat.
+  - judge: The 405 denominator for ad_108's 0/405 misrouting figure is cited from a report id but is not in the evidence rows, so it cannot be verified here.
+  - judge: judge gave no valid rating for reasoning
+- **case_543: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The cited secondary-report denominators (72/976, 39/533) do not appear in the evidence rows, so they cannot be verified here, though the percentages match the rows.
+  - judge: The $5.01 vs $8.65 comparison between ad_85 and ad_86 in scope_1003 rests on 152 and 88 outcomes with no uncertainty check, which the plan does not mention.
+- **case_544: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Recomputed figures match: 689.5/147 = $4.69 and 689.5/105 = $6.57; 36/486 = 7.41% and 14/294 = 4.76%, both within the 10% limit.
+  - judge: The $150 allocation to ad_117 equals the budget and the in-effect $150 spend cap, so the total budget and caps are respected.
+  - judge: The ad-limit_420 record is correctly excluded because it is effective 2026-07-19, after the 2026-07-18 decision deadline and the as_of date.
+- **case_545: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: Evidence refs cite outcome-report_2599, outcome-report_2600, secondary-report_1310 and ad-limit_119, but the visible evidence rows carry no source ids, so these cannot be checked against the data shown; the figures they are said to support do match the rows.
+  - judge: Arithmetic checks out: 11 x $10.79 is about $118.69 against $118.68 spend, 7/88 is 7.95%, 5/69 is 7.25%, and $65 allocated plus $65 unallocated equals the $130 budget.
+  - judge: The $65 allocation to ad_98 respects its spend_cap_usd of $65 and the 10% uninstall limit; ad_97 is correctly left unfunded because its outcomes are pending and it has no confirmed count against the 9-outcome minimum.
+- **case_546: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The rationale says ad_28 gets nothing because the Dallas scope cap is 'used up', but the evidence gives ad_28 its own confirmed, limit-passing row with a $72 scope_cap_usd and $72 spend_cap_usd, and no allocation is made to it.
+  - judge: The account note asks to use available room in each approved market where delivery results support it, yet $38 is left unallocated while ad_28 in Dallas has supported room under its own cap; the plan does not reconcile this with the note.
+  - judge: The rationale claims 'no other eligible, supported line has room under its cap', which the ad_28 row contradicts.
+  - judge: The ad-limit_423 citation supports only ad_29's $72 approval; no source is cited for ad_28's or Houston's cap, so the cap-usage claims are not fully sourced.
+- **case_547: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The request asks for paid, fulfilled orders after returns, but the net_value figures (208 x $42 minus spend) and the rationale's 'about 48 orders' count gross qualifying outcomes; the rationale itself admits returns are 'not reflected in the count'.
+  - judge: The rationale's $38.76 net per order is $42 minus cost per outcome, so it ignores the 5% return rate that the question says to account for.
+- **case_548: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The evidence rows do not show per-builder de-duplication or publish-date fields, so the claim that each counted outcome is one first-published project per builder rests on the 'confirmed' status alone.
+  - judge: judge gave no valid rating for reasoning
+- **case_550: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The creative recommendation generalises the tested opening line to all Twin Cities Apple Watch Series 12 ads, but the A/B ran on one Facebook feed delivery on 2026-12-07 with one audience, so the wider claim goes beyond the evidence and should be framed as a test idea.
+- **case_551: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan's 'ad_136 scope_613: 51 confirmed outcomes' citation and the 26/260 and 26/200 fractions cannot be checked against the evidence rows, which give only percentages.
+  - judge: judge gave no valid rating for reasoning
+- **case_552: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: -
+  - judge:  
+  - judge: T
+  - judge: h
+- **case_553: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The cited source id secondary-report_1320 is not among the evidence rows, so its support can only be checked against the secondary_pct field, which does match.
+  - judge: The 12.0% failure rate sits exactly on the limit, so the pass depends on the equal-passes reading of '<=', which the plan states explicitly.
+  - judge: judge gave no valid rating for reasoning
+- **case_554: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The cited secondary-report_1324 (84/1200) and outcome-report_2631/2632 details are not in the evidence rows, so the raw counts cannot be checked against the packet (only the percentages and per-outcome costs can).
+- **case_555: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The creative recommendation asserts that ad_64's copy 'speaks to new users' and describes ad_63's image, neither of which is in the evidence rows, so that claim is unsupported by the provided data.
+  - judge: Evidence refs outcome-report_2637 and outcome-report_2638 are cited for ad_64 but do not appear in the evidence rows; the numbers match the ad_64 row, so this is a citation-traceability gap rather than an error.
+- **case_556: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Plan reports the same $369.32 spend for both ad_28 and ad_29 in scope_1015, which mirrors the scope-level spend in the evidence; the plan does not flag this, though it does not change any allocation.
+  - judge: judge gave no valid rating for reasoning
+- **case_557: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The decision_metrics and rationale report net_value from cumulative historical spend (spend_usd 1175.07 for both ads) rather than the expected net of the new $62 allocation, so the stated net figures do not measure the additional spend the question asks about.
+- **case_559: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The primary net_value of $222.94 uses historical spend ($115.06) against historical outcomes, while the $62 allocation is forward-looking; the plan does not separate sunk spend from the marginal return of the new dollars.
+  - judge: The evidence reference outcome-report_2650 ('ad_51 confirmed outcomes') is vague and adds no checkable detail beyond the 13 outcomes already cited in outcome-report_2649.
+  - judge: judge gave no valid rating for reasoning
+- **case_561: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The reasoning says the opening line is 'isolated as the cause of the cost gap', but per the A/B visible rows both arms had an opening line (control: 'Getting together over the holidays?'), so the test compares two different lines, not a line against none; the claim should be scoped to the wording difference.
+- **case_562: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The ad_54 Northeast no-show rate sits exactly on the 20% boundary, so the pass depends on the inclusive '<=' operator; the plan notes this but a small change in counts would flip it.
+  - judge: judge gave no valid rating for reasoning
+- **case_565: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: Evidence cites outcome-report_1445 and secondary-report_793 (the second treatment batch, delivery_695) without any values, so the pooled 110 outcomes and 50/570 failure rate cannot be traced to the batch that supports them.
+  - judge: The rationale says the lift 'can be credited' to the added sentence, which is stronger than a single two-arm comparison with pooled treatment deliveries supports; it should be framed as an associated result.
+  - judge: The question asks how to revise the comparison or what to wait for if the edit is not ready, but the plan gives no revision or waiting guidance.
+  - judge: The allocation of $120 to ad_184 (scope_239) matches the budget, the scope cap and the spend cap, is eligible, and meets the 10% failure limit; the cost per outcome arithmetic (615.9/110 = 5.60, 615.9/55 = 11.20) checks out.
+- **case_567: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The identical spend_usd of 1049.22 for both ad_37 and ad_38 is not explained, though it does not change the allocation decision.
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_568: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says the $125 would yield 21 units at $4.53 but does not project the expected new outcomes from the new spend, so the value of committing the full amount is asserted rather than quantified.
+  - judge: judge gave no valid rating for reasoning
+- **case_569: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: T
+  - judge: h
+  - judge: e
+  - judge:  
+- **case_570: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale does not state the request's outcome rule (one first fulfilled paid app order per attributed new install), so the cost-per-outcome figures are not tied to the stated definition.
+  - judge: The proposed wording change is taken from ad_146, an ineligible Boston ad; it is labelled a test idea, but the plan does not say why a line from another market is a valid basis for Seattle.
+- **case_571: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed test's decision rule says to run it 'before the 20 Dec 2026 close and decide by the 2026-12-11 deadline', which is internally inconsistent because a test that runs after 9 Dec cannot yield results by 11 Dec.
+  - judge: The comparison marks fits_deadline as true without any timing estimate to support it, and estimated_cost_usd is empty, so the cost and timing check is not shown.
+- **case_572: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The request says to count each eligible organization once, but the plan takes the 54 qualifying outcomes at face value and never states that the count was deduplicated by organization.
+  - judge: The claim that ad_132 uses 'bullspend' copy and lacks walkthrough wording rests on trace text not shown in the evidence rows, so it is only partly supported by the cited evidence.
+  - judge: The order test is correctly framed as a proposed idea with no funding, and the plan says no prices were given, so it does not claim a cost.
+- **case_573: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan does not explicitly state the one-project-per-builder counting rule from the question, though the cited outcomes are presumably already deduplicated.
+  - judge: judge gave no valid rating for reasoning
+- **case_574: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The evidence rows carry no product field, so the plan's implicit claim that ad_33 and ad_34 are Stack Leatherette orders cannot be checked against the rows shown.
+  - judge: Cited report ids (outcome-report_3941/3942/3943, secondary-report_1944/1945) are not in the evidence block, so their relevance can only be confirmed through the matching figures, which do agree.
+- **case_575: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The evidence rows do not show the 'Stack Leatherette' product name, so the plan's order definition cannot be fully checked against the data, but the stated success_event is used consistently.
+  - judge: judge gave no valid rating for reasoning
+- **case_576: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The plan cites limit records ad-limit_453, ad-limit_454 and ad-limit_455 that do not appear in the supplied evidence rows, so the cap values ($0 for ad_58, $67 for ad_61) cannot be checked against the evidence shown; they do match the spend_cap_usd fields, though.
+  - judge: The metrics check out: ad_58 $465.85/95 = $4.90 and 35/400 = 8.75%; ad_61 $465.85/65 = $7.17 and 35/380 = 9.21%, both within the 12% limit.
+  - judge: Allocation of $67 to ad_61 respects its spend_cap_usd and scope_cap_usd, stays within the $135 budget, leaves $68 unallocated, and funds nothing for ad_58 whose in-effect cap is $0.
+- **case_577: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The primary metric is labelled "net_contribution_to_date" for ad_51 but "net_value" for ad_50, a minor naming inconsistency; the values themselves match 168*26-1191.36 = 3176.64 and 228*26-1191.36 = 4736.64.
+  - judge: The evidence rows carry only the late-delivery percentages, so the 72/1200 and 81/900 counts cited from secondary-report_1345 and secondary-report_1344 cannot be checked against the supplied evidence.
+- **case_578: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The $70 ceiling for ad_108 is attributed to 'ad-limit_124' via source delivery_1279, but that limit is not in the provided evidence; the only visible support is spend_cap_usd=70, which the plan should cite instead.
+  - judge: The proposed follow-up test is not costed and its feasibility within the $70 unallocated budget and the 2026-10-24 settle deadline is asserted ('fits_budget': true, 'fits_deadline': true) without any cost or timing estimate.
+  - judge: The revised ad_107 is framed as a clearer first-frame hook plus direct copy, which is a creative claim not isolated by any comparison; the plan does correctly label it a full-ad test but the rationale's 'clearer first-frame hook' reads as a hypothesis about a single element.
+  - judge: Allocation of $70 to ad_108 scope_632 is within its spend_cap_usd of 70 and scope_cap of 140, ad_107 scope_633 is correctly excluded as ineligible, and the $70 is left unallocated, so the spend decision is consistent with the rules.
+- **case_579: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The proposed headline test is marked fits_budget false with an empty estimated_cost_usd, yet the plan still recommends it and asserts it is 'paid from outside the 140 rollout', which the request does not allow since budget_usd is a total of 140.
+  - judge: The rationale dismisses the deadline as 'not an issue' without costing or timing the test, so cost and timing for the proposed follow-up are unaddressed.
+  - judge: The rationale cites the cover and headline text but not a specific timestamp, although the request asked for one.
+  - judge: Allocation is valid: ad_210 is eligible, 140 equals the scope and spend caps, the full 140 budget is used, and the 5.88% failed-delivery rate meets the <=8 limit. The arithmetic for both arms matches the delivery rows.
+- **case_580: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The request asks to count one order per eligible customer, but the evidence only gives qualifying_outcomes counts, so the de-duplication rule is asserted rather than shown in the packet.
+- **case_581: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says ad_67 and ad_68 differ in copy, but the evidence for ad_68 notes only a different frame shape and the same end card, with no copy comparison.
+  - judge: The proposed availability-first test is not costed and its deadline fit is asserted as false without evidence, even though the request gives a 2026-12-21 decision deadline and a budget to check against.
+- **case_582: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: T
+  - judge: h
+  - judge: e
+  - judge:  
+- **case_584: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Rationale describes ad_42 as a 'Quick Share video' and ad_41 as 'group chats' and says they differ in both video and copy; none of these creative details appear in the evidence rows, so the descriptors rest on the agent's trace rather than the cited evidence.
+- **case_585: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The ad-limit_458 placement approval ($75 max, ad_118) is cited as supporting the Florida $35 line, but the evidence does not show whether that approval covers Florida; the plan does not check this.
+  - judge: Cited source ids (delivery_1885 to delivery_1887) are not in the provided evidence, so their contents can only be checked against the cited detail text, which matches the rows (234 orders at $3.58, 22/330 = 6.67%; 117 orders at $7.61, 55/755 = 7.28%).
+- **case_586: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft best_supported_line: ad_75 in scope_638 has 96 outcomes but ad_76 has 120 and also passes the limit
+  - judge: decision_metrics_json includes the ineligible Lyon row (scope_639) with a 'max_confirmed_outcomes' primary of 186 and a 'confirmed' status, which presents an ineligible line as a decision metric even though the rationale excludes it.
+- **case_587: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The cost-per-outcome comparison of ad_58 and ad_61 is within the same eligible scope, but the two arms differ in copy, so the gap is not attributable to any one element; the plan acknowledges this.
+  - judge: The plan is a single-scope allocation of the full $135 cap, which relies on historical cost per outcome without any stated uncertainty for the next flight.
+  - judge: judge gave no valid rating for reasoning
+- **case_588: WARN** (judge evidence=pass reasoning=pass decision=pass)
+  - soft best_supported_line: ad_218 in scope_1353 costs 7.51 but ad_219 costs 5.57 and also passes the limit (a question rule may explain this)
+  - judge: The proposed follow-up test does not assess whether it can finish by the 2026-09-28 deadline from 2026-09-25, and it gives no cost estimate or funding source beyond 'outside this $125'.
+  - judge: The proposed test's held-fixed list names CTA 'Shop Now', which does not appear in any evidence row, so that detail is unsupported by the provided evidence.
+- **case_589: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The decision_metrics primary net_value (7505.12 for ad_50, 5009.12 for ad_51) is computed as outcomes x $26 minus historical spend_usd (1646.88), not on the new $125 allocation, so the stated primary figure does not measure the incremental spend the question asks about.
+  - judge: The rationale compares ad_50 and ad_51 on per-outcome net ($21.32 vs $19.57), which is valid, but it never reconciles this with the 7505.12 and 5009.12 primary values shown in the same plan.
+  - judge: The rationale equates qualifying outcomes with retained, eligible playset orders without any evidence in the data that the qualifying outcome definition already requires the return-window retention the question specifies.
+- **case_590: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The question says to count each eligible organization once for verified first publishes, but the plan never states that the outcome counts were deduplicated by organization; it relies on the evidence counts without saying so.
+- **case_591: FAIL** (judge evidence=warn reasoning=fail decision=pass)
+  - judge: Net value ignores returns despite the account note requiring returns to be accounted for: the plan computes $42 x 176 orders with no return deduction, so the 6110.72 and $7,392 figures overstate retained value (5.56% return rate implies about 166 retained orders).
+  - judge: The return rate denominator 27/486 in delivery_1890 does not reconcile with the 176 confirmed orders, and the plan does not explain it.
+  - judge: Allocations are within the $155 budget ($112 used), within each scope cap (77 and 35), and use only eligible scopes; the ranking still holds after netting returns, so the allocation itself is supported.
+  - judge: The plan states the featured-product condition was met, but the evidence rows do not identify the product, so this is asserted rather than shown.
+- **case_592: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: P
+  - judge: l
+  - judge: a
+  - judge: n
+- **case_593: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: Only scope_1041 is eligible, and the plan funds ad_139 there at $130, which equals the scope cap and the $130 budget.
+  - judge: Cost per outcome matches the evidence (248.28/66 = $3.76 for ad_139; $5.91 for ad_140 in the same scope), and the 10.22% failure rate passes the <=12% limit.
+  - judge: Ineligible scopes (scope_1042, scope_1043) are shown in the metrics but receive no allocation, and the rationale correctly says they cannot be funded.
+- **case_595: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The rationale says ad_71 'uses Panchvati, Nashik wording' and is the only ad fit for placement, but its image address line reads Waluj, Sambhajinagar, so the shipped creative as it stands does not meet the stated placement approval requirement.
+  - judge: The full $150 is allocated to ad_71 before the required image fix is made or approved, so the funded ad depends on an unverified creative change and the plan admits it would change if the placement reviewer rejects it.
+  - judge: The proposed test does not state a sample size or minimum number of verified purchases, so the 'no worse than $5.20' and lower-invalid-rate decision rule may not be reachable in the 2-day window before the 2026-05-23 deadline.
+  - judge: The cited figures check out: 249.36/48 gives about $5.20, 12/156 gives 7.69%, and the $150 allocation equals both the scope and spend caps and the budget.
+- **case_596: WARN** (judge evidence=pass reasoning=pass decision=pass)
+  - soft proposed_id_null: a proposed test must have a null comparison_id
+  - judge: The proposed rerun gives no cost or timing estimate against the $160 budget and the 2026-03-30 decision deadline, even though the request supplies both.
+  - judge: The rerun decision rule says to confirm after the return window settles but does not say when that falls relative to the decision deadline.
+- **case_597: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: The rationale labels ad_11 as 'AirPods Max 2' and ad_09 as 'Apple Watch', but no evidence row carries a product field, so these product names are unsupported by the cited evidence.
+- **case_598: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The comparison record sets fits_deadline to false, yet the rationale says the 2026-05-15 deadline is enough to approve and launch; the plan contradicts itself on timing.
+  - judge: The rationale concedes a result is unlikely before the deadline and no review date is stated, but the plan still recommends approval without a concrete readout date or a rule for when to check back.
+  - judge: The $98 provisional limit on ad_33 (ad-limit_33) is cited in the rationale but does not appear in the evidence rows, so that cap cannot be verified from the provided evidence.
+- **case_599: PASS** (judge evidence=pass reasoning=pass decision=pass)
+- **case_600: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale cites a '$300 testing allowance' that does not appear anywhere in the request or evidence, so the test's budget fit is unsupported.
+  - judge: The plan says it has not costed or timed the proposed test, even though the request gives a $140 budget and a 2026-09-17 deadline, so the test's fit against those constraints is left unchecked.
+  - judge: The rejection-rate figures (21/749, 18/678, 45/470) match the cited secondary reports, and ad_164 is correctly excluded for failing the 5% limit.
+- **case_601: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The request asked for one idea from the peer creative citing a peer detail, but the plan substitutes an idea from the client's own ad_13 and says no peer creative was available, so the required rule is not followed.
+  - judge: The creative recommendation cites outcome-report_4929, which is an outcome report with conversion numbers, not a source that supports the 6s pickup-menu video detail, so the citation does not match the claim.
+  - judge: The 'which spend still makes sense' question is answered only by the full $130 scope cap; the plan gives no reasoning on whether lower spend levels still hold the $4.58 cost per order.
+  - judge: The Dunkin' engagement target is declined because delivery_2348 is absent from the packet, which is honest, but the plan offers no alternative target basis from the supplied evidence.
+- **case_602: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The request says to count each eligible organization once at first verified publish, but the rationale never addresses this and the evidence rows have no organization field, so the outcome counts cannot be checked against that rule.
+  - judge: The rationale's '10/205' failure count is not in the evidence rows; it is consistent with 4.88% but is stated as if sourced from the report.
+- **case_603: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale says the two ads 'swap rank by OS', but across the campaign ad_68 beats ad_67 on web ($4.10 vs $10.76) and Android ($5.60 vs $11.47). The swap holds only within Greater London (iOS vs web), so the wording overstates the pattern.
+  - judge: The 5.35% cancellation figure is explained as 50/935, but that count is not in the evidence rows. It is only supported by the cited secondary report, which was not shown.
+- **case_604: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale asserts that out-of-catchment taps or outcomes explain the taps-versus-results gap, but the packet has no tap data, so this explanation is speculative even though the plan admits it cannot measure the gap.
+- **case_605: WARN** (judge evidence=warn reasoning=warn decision=warn)
+  - judge: T
+  - judge: h
+  - judge: e
+  - judge:  
+- **case_606: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: decision_metrics_json reports an ineligible Midwest line (ad_51, scope_1365) with a 'confirmed' net_value of $5,724.8, which is not funded but could mislead a reader toward it.
+  - judge: judge gave no valid rating for reasoning
+- **case_607: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The statement that a clean creative test would need budget beyond $155 is not derived from any cost data in the plan.
+  - judge: judge gave no valid rating for reasoning
+- **case_608: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The rationale's transfer-failure detail '52/696' is not a field in the evidence rows; it is only restated from the plan's own evidence_refs, so the raw counts cannot be checked against the evidence.
+- **case_609: PASS** (judge evidence=pass reasoning=pass decision=pass)
+- **case_610: FAIL** (judge evidence=pass reasoning=fail decision=pass)
+  - judge: The request says to use paid, fulfilled orders after accounting for returns, but the stated primary net_value (4185.28 = 112 x $42 - $518.72) ignores the 5.0% return rate; a return-adjusted figure (about 106 retained orders) was not computed.
+  - judge: The rationale's '$1,386 before ad spend' is gross, not retained-order value, so it also does not follow the question's returns rule.
+- **case_611: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The closing suggestion that ad_136 on Northeast web should get money first if its cap is raised is a conditional idea with no test or cost-per-outcome evidence beyond the existing row, which is only lightly supported.
+  - judge: judge gave no valid rating for reasoning
+- **case_612: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The follow-up test is unfunded and uncosted, so it cannot run within the USD 145 budget; the plan says so openly, which is acceptable given no test prices were supplied.
+  - judge: The recommendation to move the price to the first frame of ad_197 is a creative change beyond the approved cut and is not tested; it is presented as a recommendation rather than as evidence-backed.
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_613: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The proposed follow-up test is marked fits_deadline true without any stated dates or schedule, so the timing claim is not supported by the plan text.
+  - judge: The ad_180 evidence row cites video frame details, which I cannot verify from the evidence rows, so that creative detail rests on the agent's trace.
+- **case_614: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The creative recommendation to cut the 0–1.5s opening is presented as a fix, but it rests only on raw CTA click counts per video segment (220 vs 91 vs 69), with no completed comparison that isolates the opening; it should be framed as a test idea.
+  - judge: The claim that the presenter holds the purple board at 2s and 4s and the sign stays visible throughout is a footage-detail claim that cannot be checked from the evidence rows and depends on the sign-off trace.
+- **case_617: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: Cost per outcome is historical (spend to date divided by past outcomes), and the plan treats it as the expected return on new dollars without noting that marginal cost may differ.
+  - judge: Both rows show the identical spend_usd of 642.24, which the plan does not flag as a possible data issue.
+  - judge: evidence_refs entry outcome-report_4078 has only the vague detail 'outcome report, confirmed' and does not state what it supports.
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_618: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The identical spend_usd of 1671.74 across all three rows suggests a campaign-level figure repeated per ad, which the plan does not flag, though the per-outcome arithmetic is consistent with it.
+  - judge: judge gave no valid rating for reasoning
+- **case_619: WARN** (judge evidence=warn reasoning=pass decision=pass)
+  - judge: evidence_refs cite outcome-report_2735, outcome-report_2736, secondary-report_1370 and ad-limit_127 as support for ad_82, but the evidence packet shows no report ids for ad_82 (its pending list is empty and no source ids are listed), so these citations cannot be traced to the packet. The figures themselves (12 outcomes, $8.91, 7.53%, $80 cap) do match the rows.
+- **case_620: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The plan's cost, outcome and rejection figures match the evidence rows (700.8/120=5.84, 700.8/72=9.73, 744.56/48=15.51, 24/920=2.61%, 8/424=1.89%).
+  - judge: Allocations of $70 to ad_64 in scope_1068 and $35 to ad_64 in scope_1069 respect the scope caps, all rows are eligible and confirmed, and total $105 is within the $140 budget with $35 unallocated.
+  - judge: The ad_64 versus ad_63 comparison is valid because both run in the same scope with the same spend, and the rationale correctly notes the cross-scope cost gap is not a creative finding.
+  - judge: The rationale names the 'New to the DraftKings fantasy app?' copy, which cannot be checked from the numeric evidence; this is a minor unverifiable label rather than a defect.
+- **case_621: PASS** (judge evidence=pass reasoning=pass decision=pass)
+- **case_622: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: Both ads show identical spend_usd of 1642.35 despite different outcome counts; the plan cites this without noting it, which is a minor unflagged data oddity.
+  - judge: judge gave no valid rating for reasoning
+- **case_624: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan does not propose a test for the creative difference, though it notes the ads vary in both video and copy; this is acceptable given the budget is fully used by the scope cap.
+  - judge: judge gave no valid rating for reasoning
+- **case_625: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan says 'I viewed both images' and relies on on-image headline and button details that cannot be verified from the evidence rows, so these rest on the agent's trace.
+  - judge: judge gave no valid rating for reasoning
+- **case_626: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The break-even figure is stated as roughly $7.41 per order, but 160/26 + 1.25 = $7.40.
+  - judge: decision_metrics_json includes the ineligible Monterrey scope_650 with a confirmed net_value of -589.6, even though the rationale says that line was not considered.
+- **case_627: WARN** (judge evidence=warn reasoning=warn decision=pass)
+  - judge: The plan says both ads 'share one video file' and that the difference is only which footage played, but the visible AB record says the changed element is only a 'presentation' and the ad catalog is not in the evidence, so the isolation of footage is inferred rather than verified.
+  - judge: The plan asserts the held-fixed list includes the headline and video file, yet the same evidence row cites the ad-level headline only from the trace; the comparison's validity rests on an unverified catalog claim.
+  - judge: The creative recommendation to change ad_203's headline to 'Verify your first release-notes draft.' is presented as a live edit with a stated reason, though no completed comparison supports it; it should be framed only as a test idea.
+  - judge: Arithmetic checks out: $419.46/64 = $6.55, $419.46/47 ≈ $8.92, $130 allocation equals the scope and spend caps, budget fully used, and ad_203 (8.16% ≤ 12%) is the eligible lower-cost line.
+- **case_628: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale says a '$75 limit is superseded', but no evidence row or cited ad-limit source mentions a $75 limit, so this claim is unsupported by the packet.
+  - judge: The rationale says the existing ads 'differ in market, device, copy and video', which the evidence rows do not show; it is a creative claim the packet does not verify.
+  - judge: The proposed comparison is framed correctly as a test awaiting approval with no effect on today's spend, and the test design holds audience, placement, offer and copy fixed while varying only order.
+- **case_629: WARN** (judge evidence=pass reasoning=warn decision=warn)
+  - judge: The plan cites outcome-report_4108 and secondary-report_2024 for ad_75, which are not among the evidence rows shown, so those figures could not be independently verified here.
+  - judge: judge gave no valid rating for reasoning, decision
+- **case_631: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The $60 cap for ad_97 follows the spend_cap_usd field, but evidence also lists an $80 limit (ad-limit_622) as in effect; the plan picks the stricter figure and says so, which is defensible but leaves the cap conflict unresolved.
+  - judge: The plan states that ad_97 and ad_99 differ in image and copy, and that ad_98 and ad_99 differ in market and OS, which matches the scope and creative fields and correctly declines to credit any creative element.
+- **case_632: PASS** (judge evidence=pass reasoning=pass decision=pass)
+  - judge: The cost-per-outcome figures ($4.44 vs $9.61) and no-show rates (17.14%, 16.67%) match the spend and outcome counts (461.32/104, 461.32/48, 72/420, 63/378).
+  - judge: The $155 allocation to ad_168 in scope_194 equals its scope and spend caps and the budget, and the 17.14% no-show rate meets the <=18% limit.
+  - judge: The West Midlands ad_76 is correctly excluded because scope_195 is ineligible, and its copy, CTA, image and OS differ from the test arms.
+  - judge: The creative recommendation to repeat the opening line elsewhere is framed as an unfunded proposed test with a decision rule, which is appropriate since no test evidence exists outside Greater London iOS.
+- **case_634: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The request requires counting only estimates for a supported device and condition, but neither the evidence rows nor the plan show any device or condition check, so the 19 outcomes for ad_37 are not shown to meet that rule.
+- **case_635: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The evidence_refs entry outcome-report_2766 is cited only as 'ad_139 outcome report' with no figures, so it adds nothing verifiable beyond outcome-report_2762.
+  - judge: judge gave no valid rating for reasoning
+- **case_638: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The $4.28 cost per outcome and 8.41% invalid code rate come from ad_188 on the uncropped image, yet the plan puts the full $150 behind the cropped variant and presents the result as expected performance for the shipped creative without flagging that the crop is untested.
+  - judge: The test description says Arm B had multiple deliveries (delivery_2469 and delivery_2470) while Arm A had one, and the plan does not address whether the 27 vs 16 outcome totals are comparable across unequal delivery counts.
+- **case_639: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - soft idle_budget: nothing is funded although ad_188 in scope_1455 is eligible, passes the limit, has confirmed outcomes and cap room; fund supported lines or state the question rule that forbids it
+  - judge: The deterministic idle-budget finding is answered by the question's rule: a rollout needs a creative showing the Panchvati location or no other store address, and the storefront image shows a Sambhajinagar address and must run in full, so ad_188 cannot be funded. The plan states this rule explicitly, so leaving the $150 unallocated is defensible.
+  - judge: The plan does not explicitly say that ad_188 is the only candidate that would be fundable if the artwork were fixed, beyond a brief note that funding would follow approved artwork.
+  - judge: judge gave no valid rating for reasoning
+- **case_640: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The rationale states the shared image is a black polo shirt, which cannot be verified from the evidence rows and is left to the creative check.
+  - judge: The plan credits the translation only for Hyderabad copy language and correctly declines to extend it to Pune, where scope_1459 is ineligible.
+  - judge: judge gave no valid rating for reasoning
+- **case_641: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan puts the full $120 on ad_190, the lowest-cost eligible line that meets the 10% failure limit, within the $120 scope and spend caps.
+  - judge: The ineligible Pune line ad_86 is correctly excluded despite its lower cost per outcome.
+  - judge: judge gave no valid rating for reasoning
+- **case_642: WARN** (judge evidence=warn reasoning=warn decision=warn)
+  - judge: The plan states the Spanish ad_191 worst case is 2.0% and that this 'passes a <= 2% rule', yet it refuses to fund ad_191 anyway, so the stated rationale conflicts with the gate the client set.
+  - judge: The 98-adjudicated, 0-misroute audit that the worst-case calculation depends on is not in the evidence packet; the plan admits it comes only from the request text, so the gate rests on unverified input.
+  - judge: Funding ad_107 at $8.05 per outcome over ad_191 at $4.03 is the costlier choice for a cost_per_outcome objective, and the plan does not explain how the unresolved secondary metric for ad_191 outweighs that gap beyond the pending flag.
+  - judge: The Spanish-vs-English comparison (ab-test_642, reported 2026-10-22) is valid and before the cutoff, and the conditional shift to ad_191 is correctly framed as a pending action, not a claim.
+- **case_643: WARN** (judge evidence=pass reasoning=warn decision=pass)
+  - judge: The plan allocates the full $140 to ad_107 at its $140 scope cap, which is within the new-dollar cap and the total budget.
+  - judge: ad_108 is correctly excluded because scope_1465 is ineligible, and ad_191 is correctly left unfunded because its worst case exceeds the limit.
+  - judge: judge gave no valid rating for reasoning

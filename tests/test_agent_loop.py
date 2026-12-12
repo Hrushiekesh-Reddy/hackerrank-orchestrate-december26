@@ -3,6 +3,7 @@ import os
 import sys
 from types import SimpleNamespace as NS
 
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "code"))
 import agent  # noqa: E402
 import baseline  # noqa: E402
@@ -23,7 +24,7 @@ def _fake_factory(case_id, bad_first=False):
             if bad_first and state["n"] == 2:
                 allocs = [dict(allocs[0], usd=9999)] if allocs else allocs
             blocks = [NS(type="tool_use", id=f"t{state['n']}", name="submit_plan", input={
-                "allocations": allocs, "decision_lines": [], "evidence_refs": [], "rationale": "x"})]
+                "allocations": allocs, "decision_lines": [], "evidence_refs": [{"source_id": case_id, "kind": "request"}], "rationale": "Scripted plan for the loop test: best eligible ad per scope by the primary metric, within the caps and the budget."})]
         return NS(content=blocks, usage=NS(input_tokens=1, output_tokens=1))
     return fake_call
 

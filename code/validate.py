@@ -163,10 +163,14 @@ def plan_quality_issues(row, req, pk=None):
     for sent in re.split(r"(?<!\d)\.(?!\d)|[;\n]", rationale):
         if not _MONEY_WORDS.search(sent):
             continue
-        for n in _DOLLARS.finditer(sent):
-            v = float(n.group(1).replace(",", ""))
-            if v > budget + 0.01:
-                flagged = v
+        for mw in _MONEY_WORDS.finditer(sent):
+            near = sent[max(0, mw.start() - 32): mw.end() + 20]
+            for n in _DOLLARS.finditer(near):
+                v = float(n.group(1).replace(",", ""))
+                if v > budget + 0.01:
+                    flagged = v
+                    break
+            if flagged is not None:
                 break
         if flagged is not None:
             break
